@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- New skills: `bug-prevention-rules`, `decision-register`, `ui-audit-before-after`.
 - `sprint-quality-report`:
   - adds bug severity, weighted bugs per story (Critical 4, High 3, Medium 2, Low 1), fix time and git activity;
   - sorts the latest sprint's real bugs by effect on use (affects use / cosmetic / change request);
