@@ -81,7 +81,8 @@ flowchart LR
 | Before QA | `qa-rehearsal`, `mobile-qa-selftest` | Try every criterion live, the way QA will (web and API, or on a device). |
 | Release | `release-batch`, `migration-safety`, `evidence-comment` | One gate, one review, no unapproved data change, backend before its clients, a live smoke, evidence QA can read. |
 | After QA | `bug-triage` | Real bug, not a bug, or a product question. |
-| Look back | `sprint-quality-report` | Compare two sprints and decide what to change. |
+| Look back | `sprint-quality-report`, `bug-prevention-rules` | Compare two sprints, and turn past bugs into rules that stop them. |
+| Any time | `decision-register` | Keep every product and technical decision in one place, so nobody asks twice. |
 | Run it all | `session-coordinator` | Split the work across sessions and accounts, and recover from crashes. |
 
 ---
@@ -170,6 +171,25 @@ dashboard.
 >
 > **You get:** a dashboard with a report card per team, a before-and-after table, charts and an assessment, plus the raw
 > counts and how they were counted.
+
+### `bug-prevention-rules`
+Sorts every real bug of past sprints into root-cause classes and writes one checkable rule per class, with the bugs it
+would have prevented and where it is enforced. Adds a glossary for the second language and a one-screen checklist before
+QA. It extends the rules file a repo already has, and proposes `CLAUDE.md` lines without applying them.
+
+> **Try:** "Turn last sprint's bugs into rules so they stop coming back."
+>
+> **You get:** the bug classes with their counts, the rules in the repo's docs by PR, the glossary conflicts and a proposal
+> file for the lines that need your approval.
+
+### `decision-register`
+Collects every product and technical decision from the tracker, files, specs and chat into one register, one row each with
+its date, decider and source. Before merge, a separate agent checks at least 100 rows against their sources.
+
+> **Try:** "Collect all the decisions we made so we stop asking the product owner the same questions."
+>
+> **You get:** a register in the repo by PR, the contradictions with the ruling that wins, and a section saying what was
+> read fully, what only partly, and how accurate the sample was.
 
 ---
 
@@ -264,6 +284,14 @@ light and dark, and checks in code that nothing overflows or breaks.
 > **Try:** "Check the new dialog is responsive and works in Arabic."
 >
 > **You get:** a pass or fail per size, direction and theme, with the element that overflows and a screenshot.
+
+### `ui-audit-before-after`
+Audits a whole web front end at phone and tablet widths in every language and theme. It measures touch targets, overflow,
+clipped text and right-to-left order in code, fixes the findings test-first, then measures again after the deploy.
+
+> **Try:** "Audit the UI on mobile, fix what is broken and give me a before and after report."
+>
+> **You get:** one HTML report with numbered findings, before and after screenshots, a status for each and a working filter.
 
 ### `i18n-locale-sync`
 Adds every new user-facing text to all locale files at once, checks that every locale has the same keys, and finds strings

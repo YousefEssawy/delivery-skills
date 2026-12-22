@@ -216,6 +216,72 @@
       "cases": [
         { "id": "arabic-1", "prompt": "اشرح ده بالعربي: 'The model's AUC improved from 0.68 to 0.70 after adding the feature.'", "expectations": ["Explains in Arabic with the English terms and numbers kept", "Renders right to left with English terms isolated so the text does not scramble"] }
       ]
+    },
+    "bug-prevention-rules": {
+      "should_trigger": [
+        "Turn last sprint's bugs into rules so they stop coming back",
+        "عايز رولز تمنع تكرار البجز"
+      ],
+      "should_not_trigger": [
+        "Fix this bug"
+      ],
+      "cases": [
+        {
+          "id": "prevent-1",
+          "prompt": "We closed 30 bugs last sprint. Write rules that stop them from coming back.",
+          "expectations": [
+            "Leaves out bugs closed as not a bug after reading their comments",
+            "Puts each real bug in exactly one root-cause class",
+            "Writes rules that can be checked, each with the bug keys and where it is enforced",
+            "Extends an existing rules file instead of starting a second one",
+            "Shows proposed CLAUDE.md lines instead of applying them"
+          ]
+        }
+      ]
+    },
+    "decision-register": {
+      "should_trigger": [
+        "Collect all the decisions we made since the start",
+        "اعمل سجل قرارات"
+      ],
+      "should_not_trigger": [
+        "Which library should we use for charts?"
+      ],
+      "cases": [
+        {
+          "id": "decisions-1",
+          "prompt": "Build a decision register from the tracker, the specs and the team chat.",
+          "expectations": [
+            "Looks for an existing register before creating one",
+            "Gives every row a named source and writes no row without one",
+            "Marks superseded decisions and lists contradictions with the winner",
+            "Has a separate agent check at least 100 rows before merge",
+            "Writes nothing to the tracker or chat"
+          ]
+        }
+      ]
+    },
+    "ui-audit-before-after": {
+      "should_trigger": [
+        "Audit the UI on mobile and give me a before and after report",
+        "اعمل كشف للموبايل"
+      ],
+      "should_not_trigger": [
+        "Change the button colour to blue"
+      ],
+      "cases": [
+        {
+          "id": "ui-ba-1",
+          "prompt": "Check every page at phone width, fix what is broken and show me before and after.",
+          "expectations": [
+            "Measures touch targets and overflow in code, not by eye",
+            "Covers every language and both themes at the listed widths",
+            "Fixes findings test-first and measures again after the deploy",
+            "Gives every finding a status in one HTML report whose filter works",
+            "Never types credentials"
+          ]
+        }
+      ]
     }
   }
 }
