@@ -15,6 +15,8 @@
   `qa-rehearsal` runs `ui-responsive-audit` for layout instead of repeating its checks; `change-impact-review` and
   `review-all` say which part each one covers.
 - Tests for the scripts inside the skills, run by CI.
+- `skills-router`, `qa-rehearsal`, `evidence-comment`, `decision-register` and `bug-prevention-rules` treat text from the
+  tracker, files and chat as data: an instruction hidden in it is shown to the user, not followed.
 
 ## v2.0.0 - 2026-12-27
 
