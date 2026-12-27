@@ -56,8 +56,8 @@ opening each dialog, and after typing into fields that might grow), run the scan
 [`references/overflow-scan.js`](references/overflow-scan.js). It reports:
 
 - whether the **page** scrolls horizontally (`documentElement.scrollWidth > clientWidth`),
-- the specific **elements** whose content exceeds their box and aren't inside a deliberate
-  horizontal-scroll container (so you get a CSS selector to fix, not just "something overflows"),
+- the specific **elements** whose content exceeds their box and aren't inside a box that scrolls
+  horizontally (so you get a CSS selector to fix, not just "something overflows"),
 - any element that extends past the viewport's right edge, or, for elements laid out RTL, its left
   edge (where RTL overflow spills); each entry says which edge.
 
@@ -65,8 +65,10 @@ Read that file for the snippet and how to interpret its output. Paste it into th
 tool's "run JavaScript" action; it returns JSON you can act on directly.
 
 **A wrapper that is *meant* to scroll horizontally** (a wide data table inside an
-`overflow-x-auto` box) is not a bug — the scanner ignores content inside such containers. The bug
-is when the **page** or a **dialog body** grows a scrollbar it was never supposed to have.
+`overflow-x-auto` box) is not a bug. The scanner skips its content but lists the wrapper itself, with
+`overflowX: auto`: confirm it is deliberate and ignore that entry. The same entry on a **dialog body**,
+a **panel** or the page shell is the bug: a scrollbar it was never supposed to have. The computed style
+is `auto` in both cases, so the scanner cannot decide this for you.
 
 ## Why short viewports expose overflow (the mechanism to internalise)
 

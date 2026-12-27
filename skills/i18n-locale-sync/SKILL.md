@@ -52,9 +52,16 @@ When introducing new text:
 
 After editing, prove the locales match. Run
 [`scripts/locale_parity.py`](scripts/locale_parity.py) against the locale directory (or pass files
-explicitly). It loads every locale, computes the union of keys, and reports **per locale** which
-keys are missing and which are extra, plus any file that fails to parse. Zero missing / zero extra
-across the board is the goal.
+explicitly). It compares each set of files across the locales (`en/auth.json` with `ar/auth.json`) and
+reports, **per locale**: missing keys, missing files, values left empty while another locale has text,
+and files that do not parse. Zero problems is the goal. It exits with 1 when it finds any.
+
+Two results need your judgement, and do not fail the check:
+
+- **Lost placeholders** (`{{name}}` in English, gone in Arabic): fix them, unless the text says the
+  value in words. Arabic, for example, writes "2 letters" as one word.
+- **Plural forms only some locales have:** normal, because languages have different forms (Arabic
+  has six). Check that each language has the forms it needs; the script does not know them.
 
 ```
 python scripts/locale_parity.py path/to/locales
@@ -66,8 +73,8 @@ Read the script header for options (it handles JSON, ARB, YAML, and `.po`, and f
 keys). If Python isn't available, do the same check by hand: load each locale, diff the key sets
 against the source, and report gaps — but the script is faster and less error-prone, so prefer it.
 
-**Do not report the task done while the checker shows any locale missing keys.** A missing key is
-the exact bug this skill exists to prevent.
+**Do not report the task done while the checker shows any problem, or a lost placeholder you have not
+checked.** Those are the exact bugs this skill exists to prevent.
 
 ## Step 4 — Catch hard-coded strings (authoring-time hygiene)
 
@@ -87,7 +94,7 @@ touched. A full sweep is a separate, explicit request.
 ## Report
 
 State plainly: which keys were added, to which locales; the parity result (ideally "all N locales in
-sync, 0 missing"); any locales flagged for human translation; and any hard-coded strings found (fixed
+sync, 0 problems"); any locales flagged for human translation; and any hard-coded strings found (fixed
 or flagged). If parity still shows gaps, that's a failure to resolve, not a footnote.
 
 ## Why this is worth a skill

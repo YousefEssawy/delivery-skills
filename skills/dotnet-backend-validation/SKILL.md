@@ -1,12 +1,12 @@
 ---
 name: dotnet-backend-validation
-description: "Add FluentValidation request validators using the auto-validation pattern AND audit any .NET backend for request models that are missing validation. Use when the user wants to create/add a validator, validate a request model, wire up validation in a new project, or scan/check a backend for inputs with no validation. Triggers — 'add validation', 'create a validator', 'validate this request', 'set up validation', 'validation audit', 'what is missing validation', and in Arabic — 'اعمل فاليديشن', 'اعمل فاليديتور', 'اظبط الفاليديشن', 'افحص/شيك الحاجات اللي ملهاش فاليديشن', 'انهي ريكوست محتاج فاليديشن'. Scope — ASP.NET Core backends; detects the project's layout (default: Clean Architecture *.Api.Web + *.Bll + *.Dal; also Application/Infrastructure, vertical slices, or a single project). Not for frontends or non-.NET backends."
+description: "Add FluentValidation request validators through the validation mechanism the project already has (an async action filter when it has none) AND audit any .NET backend for request models that are missing validation. Use when the user wants to create/add a validator, validate a request model, wire up validation in a new project, or scan/check a backend for inputs with no validation. Triggers — 'add validation', 'create a validator', 'validate this request', 'set up validation', 'validation audit', 'what is missing validation', and in Arabic — 'اعمل فاليديشن', 'اعمل فاليديتور', 'اظبط الفاليديشن', 'افحص/شيك الحاجات اللي ملهاش فاليديشن', 'انهي ريكوست محتاج فاليديشن'. Scope — ASP.NET Core backends; detects the project's layout (default: Clean Architecture *.Api.Web + *.Bll + *.Dal; also Application/Infrastructure, vertical slices, or a single project). Not for frontends or non-.NET backends."
 ---
 
 # .NET Backend Validation
 
-Adds FluentValidation request validators using the **auto-validation pattern**, and audits any .NET
-backend for request models that have no validation.
+Adds FluentValidation request validators through the **mechanism the project already uses** (an async
+action filter when it has none), and audits any .NET backend for request models that have no validation.
 
 The skill has **two modes**:
 
@@ -49,16 +49,26 @@ Before anything else, learn how the project is laid out. Do not assume.
    controllers (or the request types of minimal-API endpoints / MediatR commands). **Watch out**: some
    files hold more than one request class.
 4. **Find the existing validators**: `grep` for `AbstractValidator<`.
-5. **Check that auto-validation is wired**: `grep` for
-   - `AddFluentValidationAutoValidation`
-   - `AddValidatorsFromAssemblyContaining`
-   - and the `FluentValidation.AspNetCore` package.
-   Also note whether `SuppressModelStateInvalidFilter` is set and whether controllers carry
-   `[ApiController]`: together they decide who returns the 400 (see [Convention](#convention--the-standard-this-skill-applies)).
-   If any of the three is missing → **run [Bootstrap](#bootstrap--only-if-auto-validation-is-not-wired-yet)**
-   before continuing. If the project already validates another way (a MediatR pipeline behaviour, an
-   endpoint filter, manual `ValidateAsync` calls), report it and follow that mechanism instead of
-   adding a second one, unless the user asks to switch.
+5. **Find what runs the validators today**, and keep that mechanism:
+
+   | Found | Do |
+   |---|---|
+   | `AddFluentValidationAutoValidation` (package `FluentValidation.AspNetCore`) | Keep it. **No async rules in its validators**, see below. |
+   | An action or endpoint filter, a MediatR behaviour, or manual `ValidateAsync` calls | Follow it. |
+   | Nothing | Run [Bootstrap](#bootstrap--only-if-nothing-runs-the-validators-yet) before continuing. |
+
+   Never add a second mechanism beside the first: every request would be validated twice. Switch from one to
+   another only when the user asks.
+
+   Also check that the validators are registered (`AddValidatorsFromAssemblyContaining`), whether
+   `SuppressModelStateInvalidFilter` is set and whether controllers carry `[ApiController]`: the last two
+   decide who returns the 400 (see [Convention](#convention--the-standard-this-skill-applies)).
+
+> **Async rules and auto-validation do not mix.** The ASP.NET validation pipeline is synchronous. One
+> `MustAsync`, `CustomAsync` or `WhenAsync` in a validator makes the requests it covers fail with
+> `AsyncValidatorInvokedSynchronouslyException` (a 500). In a project with auto-validation, keep the
+> check that needs the database in the service, or ask the user to replace auto-validation with the
+> Bootstrap filter. When you audit such a project, report every validator that has an async rule as **High**.
 
 Quick discovery commands:
 
@@ -71,8 +81,11 @@ grep -rln "class .*Request\b\|record .*Request\b\|class .*Command\b" --include="
 grep -rn "\[FromBody\]" --include="*.cs" .
 # existing validators
 grep -rl "AbstractValidator<" --include="*.cs" .
-# auto-validation wiring
-grep -rn "AddFluentValidationAutoValidation\|AddValidatorsFromAssemblyContaining\|SuppressModelStateInvalidFilter" --include="*.cs" .
+# what runs the validators
+grep -rn "AddFluentValidationAutoValidation\|AddValidatorsFromAssembly\|SuppressModelStateInvalidFilter" --include="*.cs" .
+grep -rn "IValidator<\|ValidateAsync(\|IAsyncActionFilter\|IEndpointFilter\|IPipelineBehavior" --include="*.cs" .
+# async rules (they break auto-validation)
+grep -rn "MustAsync\|CustomAsync\|WhenAsync\|UnlessAsync\|SetAsyncValidator" --include="*.cs" .
 ```
 
 ---
@@ -83,7 +96,8 @@ grep -rn "AddFluentValidationAutoValidation\|AddValidatorsFromAssemblyContaining
   `{ValidatorsRoot}/{Domain}/` (default `{Project}.Bll/Validators/{Domain}/`).
 - Validators are registered **automatically** with `AddValidatorsFromAssemblyContaining<T>()` — **no**
   manual registration per validator.
-- An invalid request returns **400**. With `[ApiController]` that is automatic. Only when the project
+- An invalid request returns **400**. The Bootstrap filter returns it itself. With auto-validation,
+  `[ApiController]` returns it. Only when an auto-validation project
   sets `SuppressModelStateInvalidFilter = true`, or has no `[ApiController]`, something else must return it. If a globally registered action
   filter already checks `ModelState`, that is enough: add nothing to the actions. Otherwise each action
   needs:
@@ -101,35 +115,69 @@ grep -rn "AddFluentValidationAutoValidation\|AddValidatorsFromAssemblyContaining
 
 ---
 
-## Bootstrap — only if auto-validation is not wired yet
+## Bootstrap — only if nothing runs the validators yet
 
-Do this **only** if Step 0 found the wiring missing:
+Do this **only** if Step 0 found no mechanism. The default is a small **async action filter**: it runs
+every rule, async ones included, and returns the project's own validation 400. It does not use
+`FluentValidation.AspNetCore`: NuGet marks that package as legacy, and its maintainers
+[no longer recommend](https://docs.fluentvalidation.net/en/latest/aspnet.html) auto-validation for new projects.
 
-1. Add the `FluentValidation.AspNetCore` package (**latest stable**) to the project that holds the
-   configuration helpers (often the data or business project, or the host in a single-project
-   layout).
-   - If a bare `FluentValidation` package is referenced on its own, **remove it** to avoid version
-     conflicts, and let the `AspNetCore` package bring a compatible version.
-   - Note: the FluentValidation maintainers no longer recommend auto-validation for new projects (see
-     the [ASP.NET Core integration docs](https://docs.fluentvalidation.net/en/latest/aspnet.html)).
-     This skill keeps it as its default; if the user prefers, use manual validation or an
-     endpoint/action filter instead, and say which one you chose.
-2. Add this helper:
+1. Add `FluentValidation.DependencyInjectionExtensions` (**latest stable** that supports the solution's target
+   framework; version 12 needs .NET 8 or later) to the host project. It brings `FluentValidation` with it.
+2. Add the filter to the host project:
    ```csharp
-   public static IServiceCollection AddFluentValidationConfig<T>(this IServiceCollection services)
+   using FluentValidation;
+   using Microsoft.AspNetCore.Mvc;
+   using Microsoft.AspNetCore.Mvc.Filters;
+   using Microsoft.Extensions.Options;
+
+   public sealed class FluentValidationFilter : IAsyncActionFilter
    {
-       services.AddFluentValidationAutoValidation();
-       services.AddValidatorsFromAssemblyContaining<T>();
-       ValidatorOptions.Global.DefaultRuleLevelCascadeMode  = CascadeMode.Stop;
-       ValidatorOptions.Global.DefaultClassLevelCascadeMode = CascadeMode.Stop;
-       return services;
+       private readonly ApiBehaviorOptions _apiBehavior;
+
+       public FluentValidationFilter(IOptions<ApiBehaviorOptions> apiBehavior) => _apiBehavior = apiBehavior.Value;
+
+       public async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
+       {
+           foreach (var argument in context.ActionArguments.Values.OfType<object>())
+           {
+               var validatorType = typeof(IValidator<>).MakeGenericType(argument.GetType());
+               if (context.HttpContext.RequestServices.GetService(validatorType) is not IValidator validator) continue;
+
+               var validation = await validator.ValidateAsync(
+                   new ValidationContext<object>(argument), context.HttpContext.RequestAborted);
+               foreach (var failure in validation.Errors)
+                   context.ModelState.AddModelError(failure.PropertyName, failure.ErrorMessage);
+           }
+
+           if (context.ModelState.IsValid) await next();
+           else context.Result = _apiBehavior.InvalidModelStateResponseFactory(context);
+       }
    }
    ```
-3. In `Startup` / `Program`:
+3. Add this helper beside it, and call it in `Startup` / `Program` after `AddControllers()`:
+   ```csharp
+   using FluentValidation;
+   using Microsoft.AspNetCore.Mvc;
+
+   public static class FluentValidationSetup
+   {
+       public static IServiceCollection AddFluentValidationConfig<TValidator>(this IServiceCollection services)
+       {
+           services.AddValidatorsFromAssemblyContaining<TValidator>();
+           services.Configure<MvcOptions>(options => options.Filters.Add<FluentValidationFilter>());
+           ValidatorOptions.Global.DefaultRuleLevelCascadeMode  = CascadeMode.Stop;
+           ValidatorOptions.Global.DefaultClassLevelCascadeMode = CascadeMode.Stop;
+           return services;
+       }
+   }
+   ```
    ```csharp
    services.AddFluentValidationConfig<SomeValidator>();
    ```
-4. If the host uses **Autofac** (`AutofacServiceProviderFactory`), these registrations flow into the
+4. The filter covers controllers only. For **minimal APIs**, call `ValidateAsync` in the endpoint or in an
+   endpoint filter.
+5. If the host uses **Autofac** (`AutofacServiceProviderFactory`), these registrations flow into the
    container automatically, with **no** extra wiring.
 
 ---
@@ -166,6 +214,8 @@ Do this **only** if Step 0 found the wiring missing:
    | numeric range | `GreaterThanOrEqualTo(n)` / `InclusiveBetween(a, b)` |
    | "must differ from another field" | `NotEqual(x => x.Other)` |
 
+   A rule that needs the database or another service is async (`MustAsync`): add it only where Step 0 found a
+   mechanism that awaits `ValidateAsync`, never under auto-validation.
 4. Add the **message keys** to **every locale file** the project has.
 5. Add a **validator test** (`TestValidate`).
 6. `dotnet build` (**zero warnings**) + `dotnet test` (**green**).
@@ -200,4 +250,4 @@ Do this **only** if Step 0 found the wiring missing:
 - Message keys in **every** locale file.
 - Validator unit test (`TestValidate`) **green**.
 - `dotnet build` **zero warnings**; `dotnet test` **green**.
-- **Only the target model** is affected (auto-validation only touches models that have a validator).
+- **Only the target model** is affected (a request without a validator is not touched).

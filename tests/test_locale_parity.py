@@ -1,0 +1,136 @@
+"""Runs skills/i18n-locale-sync/scripts/locale_parity.py the way a user does: files in, exit code and report out."""
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+SCRIPT = Path(__file__).parents[1] / "skills/i18n-locale-sync/scripts/locale_parity.py"
+PO_HEADER = 'msgid ""\nmsgstr "Content-Type: text/plain; charset=UTF-8\\n"\n\n'
+
+
+def run_checker(files):
+    """Write {relative path: dict or text} to a temporary folder and check that folder."""
+    with tempfile.TemporaryDirectory() as folder:
+        for name, content in files.items():
+            path = Path(folder, name)
+            path.parent.mkdir(parents=True, exist_ok=True)
+            text = content if isinstance(content, str) else json.dumps(content, ensure_ascii=False)
+            path.write_text(text, encoding="utf-8")
+        done = subprocess.run(
+            [sys.executable, "-X", "utf8", str(SCRIPT), folder],
+            capture_output=True, encoding="utf-8", timeout=30,
+        )
+        return done.returncode, done.stdout + done.stderr
+
+
+def run_all(file_sets):
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        return list(pool.map(run_checker, file_sets))
+
+
+class LocaleParityTests(unittest.TestCase):
+    def test_valid_locales_pass(self):
+        cases = {
+            "nested keys": {"en.json": {"a": {"b": "x"}}, "ar.json": {"a": {"b": "س"}}},
+            "arabic plural forms english does not have": {
+                "en.json": {"Items_one": "1 item", "Items_other": "{{count}} items"},
+                "ar.json": {"Items_zero": "لا عناصر", "Items_one": "عنصر", "Items_two": "عنصران",
+                            "Items_few": "{{count}} عناصر", "Items_many": "{{count}} عنصرا",
+                            "Items_other": "{{count}} عنصر"},
+            },
+            "nested plural forms": {
+                "en.json": {"items": {"one": "1", "other": "{n}"}},
+                "ar.json": {"items": {"one": "1", "few": "{n}", "other": "{n}"}},
+            },
+            "one folder per locale": {
+                "en/common.json": {"A": "x"}, "en/auth.json": {"B": "y"},
+                "ar/common.json": {"A": "س"}, "ar/auth.json": {"B": "ص"},
+            },
+            "one folder per feature": {
+                "en.json": {"A": "x"}, "ar.json": {"A": "س"},
+                "admin/en.json": {"B": "y"}, "admin/ar.json": {"B": "ص"},
+            },
+            "locale at the end of the file name": {
+                "app_en.arb": {"@@locale": "en", "A": "x", "@A": {}}, "app_pt_BR.arb": {"A": "y"},
+            },
+            "three-letter language": {"en.json": {"A": "x"}, "fil.json": {"A": "y"}},
+            "file names without a locale code": {"english.json": {"A": "x"}, "arabic.json": {"A": "س"}},
+            "icu branches in different words": {
+                "en.json": {"A": "{n, plural, one {item} other {items}}"},
+                "ar.json": {"A": "{n, plural, one {عنصر} two {pair} other {عناصر}}"},
+            },
+            "reordered printf arguments": {"en.json": {"A": "%s of %s"}, "ar.json": {"A": "%2$s من %1$s"}},
+            "escaped percent sign": {"en.json": {"A": "100%%d"}, "ar.json": {"A": "100"}},
+            "value empty in every locale": {"en.json": {"A": ""}, "ar.json": {"A": ""}},
+            "untranslated english source po": {
+                "en/LC_MESSAGES/app.po": PO_HEADER + 'msgid "Hi %s"\nmsgstr ""\n',
+                "ar/LC_MESSAGES/app.po": PO_HEADER + 'msgid "Hi %s"\nmsgstr "اهلا %s"\n',
+            },
+            "po plural entries": {
+                "en.po": PO_HEADER + 'msgid "1 file"\nmsgid_plural "%d files"\nmsgstr[0] ""\nmsgstr[1] ""\n',
+                "ar.po": PO_HEADER + 'msgid "1 file"\nmsgid_plural "%d files"\n'
+                                     'msgstr[0] "ملف"\nmsgstr[1] "%d ملفات"\n',
+            },
+        }
+        for name, (code, report) in zip(cases, run_all(cases.values())):
+            with self.subTest(name):
+                self.assertEqual(code, 0, report)
+                self.assertNotIn("lost", report)
+
+    def test_broken_locales_are_reported(self):
+        cases = {
+            "missing key": ({"en.json": {"A": "x", "B": "y"}, "ar.json": {"A": "س"}}, ["missing: B"]),
+            "empty translation": ({"en.json": {"Save": "Save"}, "ar.json": {"Save": " "}}, ["empty: Save"]),
+            "null translation": ({"en.json": {"Save": "Save"}, "ar.json": {"Save": None}}, ["empty: Save"]),
+            "plural without its other form": (
+                {"en.json": {"I_one": "1", "I_other": "n"}, "ar.json": {"I_one": "1"}}, ["missing: I_other"]),
+            "similar names that are not plurals": (
+                {"en.json": {"phase_one": "1", "phase_two": "2"}, "ar.json": {"phase_one": "1"}}, ["missing: phase_two"]),
+            "namespace file missing from a locale": (
+                {"en/common.json": {"A": "x"}, "en/auth.json": {"B": "y"}, "ar/common.json": {"A": "س"}},
+                ["missing file", "auth.json", "ar"]),
+            "same key missing in one namespace only": (
+                {"en/common.json": {"A": "x"}, "en/auth.json": {"A": "y"},
+                 "ar/common.json": {"A": "س"}, "ar/auth.json": {}},
+                ["missing: A"]),
+            "shorter list": (
+                {"en.json": {"Steps": [{"t": "a"}, {"t": "b"}]}, "ar.json": {"Steps": [{"t": "س"}]}},
+                ["missing: Steps.1.t"]),
+            "file that cannot be matched to a locale": (
+                {"en.json": {"A": "x"}, "ar.json": {"A": "س"}, "arabic-old.json": {"A": "س"}}, ["arabic-old.json"]),
+            "unparseable file": ({"en.json": {"A": "x"}, "ar.json": "{"}, ["PARSE ERRORS", "ar.json"]),
+            "untranslated po entry": (
+                {"en.po": PO_HEADER + 'msgid "Save"\nmsgstr "Save"\n', "ar.po": PO_HEADER + 'msgid "Save"\nmsgstr ""\n'},
+                ["empty: Save"]),
+            "missing multi-line po entry": (
+                {"en.po": PO_HEADER + 'msgid ""\n"Long "\n"text"\nmsgstr "x"\n\nmsgid "A"\nmsgstr "x"\n',
+                 "ar.po": PO_HEADER + 'msgid "A"\nmsgstr "س"\n'},
+                ["missing: Long text"]),
+        }
+        outcomes = run_all(files for files, _ in cases.values())
+        for (name, (_, expected)), (code, report) in zip(cases.items(), outcomes):
+            with self.subTest(name):
+                self.assertEqual(code, 1, report)
+                for text in expected:
+                    self.assertIn(text, report)
+
+    def test_lost_placeholders_are_a_warning(self):
+        cases = {
+            "named": ({"en.json": {"Hi": "Hello {{name}}"}, "ar.json": {"Hi": "اهلا"}}, "ar: Hi (lost name)"),
+            "printf": ({"en.json": {"A": "%s of %s"}, "ar.json": {"A": "%s"}}, "ar: A (lost %2)"),
+            "python": ({"en.json": {"A": "%(n)d left"}, "ar.json": {"A": "باقي"}}, "ar: A (lost n)"),
+            "icu": ({"en.json": {"A": "{n, plural, one {item} other {items}}"}, "ar.json": {"A": "عناصر"}},
+                    "ar: A (lost n)"),
+        }
+        for (name, (_, expected)), (code, report) in zip(cases.items(), run_all(files for files, _ in cases.values())):
+            with self.subTest(name):
+                self.assertEqual(code, 0, report)
+                self.assertIn(expected, report)
+                self.assertIn("check 1 lost placeholders", report)
+
+
+if __name__ == "__main__":
+    unittest.main()

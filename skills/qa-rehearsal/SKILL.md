@@ -55,11 +55,13 @@ real web page for UI. For each claim, include the cases QA always tries:
   uniqueness or ordering. The losing request must get the **documented** error, not a bare 409.
 - **Every error key the story lists:** produce it and check the project's error format (for example status,
   error code, field name, params).
-- **Web UI:** in a real browser, every supported language (both directions when the product has
-  RTL), light and dark if themed, phone, tablet (the project's tablet breakpoints, for example 912
-  and 1032 px wide) and desktop. Open every dialog the story touches, open each select **by clicking
-  it**, and, in an RTL language, look at every empty field (an empty field with `dir="auto"` renders
-  left to right). Keep a screenshot.
+- **Web UI, layout:** run `ui-responsive-audit` on every page and dialog the story touches, in every
+  supported language, and record its result as the claim's evidence. If it is not installed, check in a
+  real browser: phone, tablet and desktop widths, a short window height, both directions when the
+  product has RTL, light and dark if themed.
+- **Web UI, behaviour:** open every dialog the story touches, open each select **by clicking it**, and,
+  in an RTL language, look at every empty field (an empty field with `dir="auto"` renders left to
+  right). Keep a screenshot.
 
 Shared test accounts: anything that changes an account or a relationship (for example status, role
 or a block) restores the exact previous state afterwards. If other people or sessions use the same
