@@ -21,7 +21,7 @@ Plain markdown in the chat is the thing that breaks. When you write Egyptian Ara
 
 4. **Render the widget** following the structure and styling rules below.
 
-5. **After the widget, add a short prose follow-up in chat** (this part can be normal chat text): a one or two line takeaway, and — when you have something substantive — your own honest technical commentary on the content (caveats, things the source glossed over, what you'd check). The user values being pushed back on, not just transcribed. Keep this brief; the widget carries the explanation.
+5. **After the widget, add a short prose follow-up in chat** (this part can be normal chat text): a one or two line takeaway, and — when you have something substantive — your own honest technical commentary on the content (caveats, things the source glossed over, what you'd check). Question the source where it deserves it; do not only transcribe it. Keep this brief; the widget carries the explanation.
 
 ## Widget structure
 
@@ -52,7 +52,7 @@ These are what make the output readable. Read `references/rtl_widget_template.md
 
 - Reads like a sharp colleague explaining the paper to you over coffee in their own Arabic, not like a stiff translation.
 - Every English term is exactly the term from the source, sitting cleanly in its place — no scrambling, no reordering.
-- The technical reasoning survives: blends, gates, confounds, ceilings, causal traps are explained correctly, with the source's hedges intact.
+- The technical reasoning survives: conditions, limits and cause-and-effect claims are explained correctly, with the source's hedges intact.
 - Tables and formulas are crisp and correctly oriented.
 - The follow-up chat message adds genuine value (a caveat or check), not just "hope that helps".
 

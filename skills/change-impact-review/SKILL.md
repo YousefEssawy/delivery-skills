@@ -9,8 +9,7 @@ description: |
   touching dates, prices, event titles, email templates, notifications, landing pages,
   or PDF reports. Runs the 5 phases: full-codebase Search-First, Cross-Layer Audit
   (DB/Backend/Frontend/Email/SMS/PDFs/i18n/Docs/Marketing), Source-of-Truth check,
-  Verification grep, Report Back. Exists because hardcoded duplicates caused a real
-  client-facing incident (email broadcast with wrong date). Use even for "quick fixes".
+  Verification grep, Report Back. Use even for "quick fixes".
 ---
 
 # Change Impact Review — Skill
@@ -47,8 +46,8 @@ grep -ri "<OLD_VALUE>" . --exclude-dir=node_modules --exclude-dir=.git
 grep -ri "<OLD_VALUE_camelCase>" .
 grep -ri "<OLD_VALUE_kebab-case>" .
 # For dates, check multiple formats:
-# (include the formats of every language the product uses, e.g. Arabic "2 يونيو 2026")
-grep -rE "(2026-06-02|02/06/2026|June 2, 2026|2 يونيو 2026)" .
+# (include the formats of every language the product uses, e.g. Arabic "15 مارس 2030")
+grep -rE "(2030-03-15|15/03/2030|March 15, 2030|15 مارس 2030)" .
 ```
 
 ### Phase 2 — Cross-Layer Audit
@@ -63,7 +62,7 @@ Walk through EVERY layer below and confirm the value is/isn't present. Do not sk
 | **Email Templates** | HTML, MJML, Markdown, plain text — EVERY broadcast template AND every transactional template |
 | **SMS / Push / WhatsApp** | Notification templates, push payloads, WhatsApp Business templates, in-app banners |
 | **Document Generators** | PDF templates, Word templates, Excel exports, invoice generators, certificate generators |
-| **Documentation** | README, User Manual, System Overview, API docs, Credentials Document |
+| **Documentation** | README, User Manual, System Overview, API docs |
 | **Marketing** | Landing pages, blog posts, social media drafts, meta tags, OG images, schema.org JSON-LD |
 | **i18n** | EVERY locale file in EVERY supported language |
 | **Config / Env** | CI/CD secrets and variables (e.g. GitHub Actions secrets, GitLab CI variables), env files, deployment manifests, feature flag configs |
@@ -160,9 +159,7 @@ Use these when they are installed (check the available-skills list; never guess 
 - A deploy-checklist skill, before any production deploy that touches user-facing values.
 - `i18n-locale-sync`, when the change touches translation files.
 
-## Origin
+## Why it exists
 
-This skill was created after a real client-facing incident on 2026-06-02 where an
-email was broadcast with a hardcoded date that had been updated in only one of three
-locations. The cost was relationship-level, not technical. This skill exists so the
-incident class is closed permanently across all projects.
+A date hardcoded in three places and updated in only one goes out wrong to every client on the mailing list. The cost is
+trust, not code, so the search comes before the edit even when the change looks like one line.

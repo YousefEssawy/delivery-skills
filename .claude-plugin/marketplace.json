@@ -4,7 +4,7 @@
     "name": "YousefEssawy",
     "url": "https://github.com/YousefEssawy"
   },
-  "description": "Agent skills for delivering stories end to end: planning, review, QA rehearsal, bug triage and releases.",
+  "description": "Agent skills for delivering stories on any project: planning, review, QA rehearsal, safe migrations and evidence for QA.",
   "plugins": [
     {
       "name": "delivery-skills",

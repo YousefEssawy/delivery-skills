@@ -35,6 +35,7 @@ available-skills list; never guess a name). Name any that would apply but is mis
 | Any modified, renamed, moved or deleted existing code or content | `change-impact-review` |
 | Production code in any language | `clean-code-guard` |
 | Test code | `test-guard` |
+| Database migrations | `migration-safety` |
 | .NET API controllers | `controller-guide` |
 | .NET request models, validators | `dotnet-backend-validation` |
 | .NET services or validators (coverage of the new code) | `dotnet-backend-testing` |

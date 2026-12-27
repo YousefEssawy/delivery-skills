@@ -13,8 +13,8 @@ description: |
 
 # qa-rehearsal
 
-A claim nobody tried live is not a pass. On one project QA filed a bug because a criterion said
-"prefix **or contains**" and only the prefix half had been tried. This skill exists to try both.
+A claim nobody tried live is not a pass. For example, when a criterion says
+"prefix **or contains**" and only the prefix half was tried, QA finds the other half. Try both.
 
 ## 1. Read the story live
 
@@ -49,21 +49,21 @@ real web page for UI. For each claim, include the cases QA always tries:
   and so on).
 - **Boundaries:** min-1 / min / max / max+1, empty, null, missing field, unknown field, wrong type.
 - **Paging:** page 1 -> 2 -> 3 with no repeat or skip, the last page, a changed filter with an old cursor.
-- **Account and relationship states:** restricted, muted, suspended, blocked, deleted, private
-  accounts, a block between the two members, hidden or deleted content.
+- **Account and relationship states the product has:** for example restricted, suspended, blocked,
+  deleted or private accounts, a block between two members, hidden or deleted content.
 - **Concurrency:** two requests at the same moment wherever the story talks about counts,
   uniqueness or ordering. The losing request must get the **documented** error, not a bare 409.
-- **Every error key the story lists:** produce it and check the envelope (status, error code,
-  `details[].field`, params).
+- **Every error key the story lists:** produce it and check the project's error format (for example status,
+  error code, field name, params).
 - **Web UI:** in a real browser, every supported language (both directions when the product has
   RTL), light and dark if themed, phone, tablet (the project's tablet breakpoints, for example 912
   and 1032 px wide) and desktop. Open every dialog the story touches, open each select **by clicking
   it**, and, in an RTL language, look at every empty field (an empty field with `dir="auto"` renders
   left to right). Keep a screenshot.
 
-Shared test accounts: anything that changes an account or a relationship (status, privacy, block,
-follow, role) takes a lock file first, restores the exact previous state, then releases it. Hold it
-at most 10 minutes. Write only to records and accounts marked as test data, and undo them.
+Shared test accounts: anything that changes an account or a relationship (for example status, role
+or a block) restores the exact previous state afterwards. If other people or sessions use the same
+accounts, take the project's lock first, or agree on one, and hold it briefly. Write only to records and accounts marked as test data, and undo them.
 
 Never type a password or token; the user signs in. Never write to an account that is not test
 data without the user's explicit word, and stop if the permission system refuses.

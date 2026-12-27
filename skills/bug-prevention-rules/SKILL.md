@@ -14,8 +14,7 @@ description: |
 # bug-prevention-rules
 
 Most bugs fall into a few repeating classes. A rule per class, enforced where the work happens, prevents more than a
-long list of past bugs does. On the first real run, 105 real bugs fell into 16 classes, and most would have been
-caught by one read of each changed screen in the second language at phone width.
+long list of past bugs does.
 
 ## 1. Collect the bugs
 
@@ -81,9 +80,9 @@ Keep it to one screen. It always includes:
 
 ## 6. Files and PRs
 
-1. **Rules files.** Write `docs/workflow/bug-prevention.md` per repo, or extend the existing rules file. The web repo's
-   file holds the UI rules, the checklist and the glossary. The backend repo's file holds the API and contract rules.
-   Link each from the repo's `docs/workflow/README.md`.
+1. **Rules files.** Write `docs/workflow/bug-prevention.md` per repo, or extend the existing rules file. UI
+   rules, the checklist and the glossary go where the UI code lives; API and contract rules go where the API lives. In a
+   single repo, use one file with both sections. Link it from the docs index if there is one.
 2. **PR template.** Add the line "Screens swept for the same pattern as any bug fixed here".
 3. **CLAUDE.md.** Write the proposed non-skippable lines, as exact text per repo, to a proposal file for the user.
    **Do not edit CLAUDE.md** until the user approves the text.
