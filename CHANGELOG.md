@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v2.0.0 - 2026-12-27
 
 - **Breaking:** removed eight skills: `bug-triage`, `clone-feature`, `mobile-qa-selftest`, `release-batch`,
   `session-coordinator`, `sprint-kickoff`, `sprint-quality-report`, `ui-audit-before-after`.
