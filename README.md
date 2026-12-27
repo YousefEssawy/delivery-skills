@@ -119,8 +119,8 @@ installs from its author's repo, so the credit stays with the author and you get
 | [`delegate-skills`](https://github.com/amElnagdy/delegate-skills) | amElnagdy | Hand a coding task to another agent CLI, then review its diff yourself | `npx skills add amElnagdy/delegate-skills --global` |
 | [`design-hillclimb`](https://github.com/amElnagdy/design-hillclimb) | amElnagdy | Other models score screenshots of a screen, and your agent improves it in rounds | `npx skills add amElnagdy/design-hillclimb --global` |
 | [`systematic-debugging`](https://github.com/obra/superpowers) | obra | Find the root cause of a bug before fixing it | `npx skills add obra/superpowers --skill systematic-debugging --global` |
-| [`ui-ux-pro-max`](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | nextlevelbuilder | Searchable styles, palettes, font pairings and UX guidelines for UI work | `npx skills add nextlevelbuilder/ui-ux-pro-max-skill --skill ui-ux-pro-max --global` |
-| [`graphify`](https://github.com/Graphify-Labs/graphify) | Graphify-Labs | Turn a codebase into a knowledge graph you can ask questions | `uv tool install graphifyy`, then `graphify install` (sets up Claude Code; add `--platform <name>` for another agent) |
+| [`ui-ux-pro-max`](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | nextlevelbuilder | Searchable styles, palettes, font pairings and UX guidelines for UI work (its scripts need Python 3) | `npx skills add nextlevelbuilder/ui-ux-pro-max-skill --skill ui-ux-pro-max --global` |
+| [`graphify`](https://github.com/Graphify-Labs/graphify) | Graphify-Labs | Turn a codebase into a knowledge graph you can ask questions | With [uv](https://docs.astral.sh/uv/): `uv tool install graphifyy`, then `graphify install` (sets up Claude Code; add `--platform <name>` for another agent) |
 
 `npx skills update --global` updates these too, except `graphify`: run `uv tool upgrade graphifyy`, then `graphify install`.
 
@@ -131,6 +131,8 @@ installs from its author's repo, so the credit stays with the author and you get
 | [`ponytail`](https://github.com/DietrichGebert/ponytail) | DietrichGebert | Keeps the agent to the smallest change that works | `/plugin marketplace add DietrichGebert/ponytail`<br>`/plugin install ponytail@ponytail` |
 | [`arabic-bidi`](https://github.com/amElnagdy/claude-arabic-bidi) | amElnagdy | Makes mixed Arabic and English messages read right to left | `/plugin marketplace add amElnagdy/claude-arabic-bidi`<br>`/plugin install arabic-bidi@claude-arabic-bidi` |
 | [`ux-ui-audit`](https://github.com/uxbyissa/ux-ui-audit) | uxbyissa | Measures contrast, tap targets and more on a live page, with Arabic and RTL checks | `/plugin marketplace add uxbyissa/ux-ui-audit`<br>`/plugin install ux-ui-audit@uxbyissa` |
+
+Update these from `/plugin`.
 
 ---
 
@@ -309,7 +311,7 @@ through a PR with green CI. In Claude Code, update the plugin from `/plugin`. Ev
 
 Every push and pull request runs `node scripts/validate-skills.mjs` and `node scripts/validate-evals.mjs` (Node 20+). Pushing
 a tag such as `v1.1.0` validates, packages the skills (`node scripts/package-skills.mjs`) and attaches the zips to the
-GitHub release: one per skill plus `delivery-skills-all.zip`.
+GitHub release, for installing by hand: one per skill plus `delivery-skills-all.zip`.
 
 ### Evals
 
