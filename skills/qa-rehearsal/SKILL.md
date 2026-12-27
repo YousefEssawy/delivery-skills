@@ -1,14 +1,10 @@
 ---
 name: qa-rehearsal
-description: |
-  Test a finished story the way QA will, before it is handed to QA (for example moved to Ready To
-  Test): read every acceptance criterion literally, split it into atomic claims, and try each claim
-  live on the test environment with the edge cases QA always tries (the product's languages, with
-  Arabic and RTL cases when the product supports them, boundaries, paging, account states,
-  concurrency, every error key, real-browser UI states). Records PASS / FAIL / NOT PRODUCIBLE /
-  AMBIGUOUS per claim with evidence. Works with any issue tracker (Jira, Linear, GitHub Issues...).
-  Use when a story or a batch is about to go to QA, after a deploy to the test environment, or when
-  the user says "QA rehearsal", "test it like QA", "make sure QA finds nothing", "جرب زي الـ QA", "عايز QA متلاقيش بجز", "اتأكد من الـ AC".
+description: >-
+  Test a finished story the way QA will: split each acceptance criterion into claims and try every one live on
+  the test environment, with edge cases and evidence. Use before a story goes to QA, after a deploy to the test
+  environment, or for "QA rehearsal", "test it like QA", "make sure QA finds nothing", "جرب زي الـ QA", "اتأكد
+  من الـ AC".
 ---
 
 # qa-rehearsal
@@ -89,7 +85,8 @@ could not be undone.
 ## 5. After the rehearsal
 
 - FAILs are fixed test-first, with a regression test named after the story and the finding.
-- AMBIGUOUS answers go into the decision record before building, never after QA.
-- Decided behaviour and known limits go into the story's evidence comment, under a heading QA will
+- AMBIGUOUS answers go into the decision record (the `decision-register` skill, if installed) before building, never after
+  QA.
+- Decided behaviour and known limits go into the story's evidence comment (the `evidence-comment` skill, if installed), under a heading QA will
   read, with the decision's key. Bugs that are "not a bug" usually come from QA not knowing them.
 - A bug in a shared component is checked on every screen that uses it.

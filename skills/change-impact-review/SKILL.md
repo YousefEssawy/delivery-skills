@@ -1,15 +1,10 @@
 ---
 name: change-impact-review
-description: |
-  Mandatory pre+post-flight review for ANY modification, deletion, replacement, rename,
-  or refactor — auto-triggers PROACTIVELY whenever the user asks to edit, modify, update,
-  change, fix, replace, delete, remove, rename, move, refactor, swap, override, patch,
-  adjust, or correct anything — in English OR Arabic (عدّل، غيّر، احذف، استبدل، صحّح،
-  حدّث، انقل، أعد تسمية، أعد هيكلة، صلّح، اظبط، امسح، شيل). Also triggers on any task
-  touching dates, prices, event titles, email templates, notifications, landing pages,
-  or PDF reports. Runs the 5 phases: full-codebase Search-First, Cross-Layer Audit
-  (DB/Backend/Frontend/Email/SMS/PDFs/i18n/Docs/Marketing), Source-of-Truth check,
-  Verification grep, Report Back. Use even for "quick fixes".
+description: >-
+  Find every place a change affects, before and after making it. Use for ANY edit, rename, replacement, move or
+  removal of existing code, text or values, quick fixes included, and above all for dates, prices, names, emails
+  and permissions. Searches for the old value first; what it finds sets the depth, from one line to a full
+  cross-layer audit. Also "عدّل", "غيّر", "امسح", "استبدل", "صلّح", "انقل".
 ---
 
 # Change Impact Review — Skill
@@ -17,16 +12,21 @@ description: |
 > **Golden rule:** every change to code or to a value must be followed by a **full review of every
 > place it affects** — even when the link is not obvious or not direct.
 
-## When this skill runs (Auto-Trigger Matrix)
+## Size the change first
 
-| Signal in user message | Action |
-|---|---|
-| Any Arabic trigger word (عدّل، غيّر، احذف، استبدل، صحّح، حدّث، انقل، أعد تسمية…) | Run all 5 phases |
-| Any English trigger word (edit, modify, update, change, fix, replace, delete, remove, rename, move, refactor, swap, override, patch, adjust, correct) | Run all 5 phases |
-| User mentions: a date, price, event title, product name, email template, notification, landing page, PDF report | Run all 5 phases even if no explicit trigger word |
-| User says "quick fix" / "small change" (Arabic: "حاجة بسيطة" / "تغيير سريع") | Run all 5 phases anyway — "quick fixes" are the highest-risk category |
+Every change starts with the search of Phase 1. **What the search finds sets the size, not the user's words:** "a quick
+fix" to a price is high-risk, and a long request to reword one comment is small.
 
-## The 5 Mandatory Phases
+| Size | How to tell | What to do |
+|---|---|---|
+| **Small** | Nothing outside the file uses or repeats it: a comment, a typo in one place, formatting, the inside of a private function | Search, edit, search again. Report in **one line**: what changed, and that nothing else uses it |
+| **Normal** | Other files use or repeat it: a shared function, a label, a component, a setting | Phases 1, 3 and 4, and in Phase 2 only the layers that the hits and the project's structure point to. Report the files changed and the final search |
+| **High-risk** | Anything in the [high-risk list](#high-risk-change-categories-extra-care-required), or a value that reaches users outside the app (email, SMS, PDF, a public page) | All 5 phases, every layer, the full report |
+
+The high-risk list always wins: a price or a permission check inside a private function is high-risk, not small. When
+unsure between two sizes, take the larger one. If a small change turns up a surprise, move up a size.
+
+## The 5 phases
 
 ### Phase 1 — Pre-Change Discovery (Search-First)
 
@@ -52,7 +52,7 @@ grep -rE "(2030-03-15|15/03/2030|March 15, 2030|15 مارس 2030)" .
 
 ### Phase 2 — Cross-Layer Audit
 
-Walk through EVERY layer below and confirm the value is/isn't present. Do not skip layers because "I'm sure it's not there":
+For a high-risk change, walk through EVERY layer below and confirm the value is/isn't present. Do not skip layers because "I'm sure it's not there":
 
 | Layer | What to check |
 |---|---|
@@ -101,7 +101,7 @@ If a staging or test environment is available: deploy and smoke-test there befor
 
 ### Phase 5 — Report Back
 
-Always end the change with a structured report in chat:
+End with a report in chat. A small change gets one line and a normal one a short list. A high-risk change gets this:
 
 ```
 Change Impact Report
@@ -148,7 +148,8 @@ When ANY of these appears in the change, treat as P0 and double-check everything
 - Copy-pasting a date/price/title in multiple places "for speed"
 - Closing the task without Phase 4 verification
 - Relying solely on IDE find-and-replace without grepping casing variants and translations
-- Skipping Phase 5 report ("the diff speaks for itself" — no, it doesn't)
+- Ending without the report that fits the size ("the diff speaks for itself" — no, it doesn't)
+- Printing the full report for a one-line change: nobody reads the next one
 
 ## Integration with Other Skills
 

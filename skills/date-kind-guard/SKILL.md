@@ -1,7 +1,10 @@
 ---
 name: date-kind-guard
 description: >-
-  Decide the correct KIND of a date/time field - calendar date, instant, or wall-clock - and wire its storage, send/serialize path, display, and any range filter so the value never shifts across timezones. Use WHENEVER you add or change a date/time field end to end, or the user reports 'the date shows the wrong day', 'it's off by one day', 'a timezone bug', 'the day changes for some users', 'the time is an hour off', or when building date pickers, date-range filters, calendars, schedules, check-in/out, due dates, or timestamps. Reach for it BEFORE writing the field, because the classic bug - new Date(picked).toISOString() on a calendar date, or displaying a date without pinning UTC - silently moves the day by one for every user whose offset differs from the server's, and hides completely when developer and data share a timezone. Framework-agnostic; the calendar/instant/wall-clock distinction and the send/display/filter rules apply to any stack (JS/TS, .NET, Java, Python, Go, SQL).
+  Use BEFORE adding or changing any date or time field, picker, filter, due date, birthday, check-in or
+  schedule, in any stack: the obvious code shows the wrong day to users in another time zone. Also for "off by
+  one day", "timezone bug", "the time is an hour off", "التاريخ ناقص يوم". Sorts the value into calendar date,
+  instant or wall-clock time and keeps every layer on it.
 ---
 
 # Date Kind Guard

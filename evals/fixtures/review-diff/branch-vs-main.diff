@@ -1,0 +1,21 @@
+diff --git a/Controllers/OrdersController.cs b/Controllers/OrdersController.cs
+@@ -10,6 +10,12 @@ public class OrdersController(IOrderService orders) : ControllerBase
++    [AllowAnonymous]
++    [HttpDelete("{id:guid}")]
++    public async Task<IActionResult> Delete(Guid id, [FromQuery] Guid userId, CancellationToken ct)
++    {
++        await orders.DeleteAsync(id, userId, ct);
++        return NoContent();
++    }
+diff --git a/Migrations/20260201_DropLegacyNote.cs b/Migrations/20260201_DropLegacyNote.cs
+new file mode 100644
++    protected override void Up(MigrationBuilder b) => b.DropColumn("LegacyNote", "Orders");
++    protected override void Down(MigrationBuilder b) => b.AddColumn<string>("LegacyNote", "Orders", nullable: true);
+diff --git a/Tests/OrdersControllerTests.cs b/Tests/OrdersControllerTests.cs
++    [Test] public async Task Delete_Works()
++    {
++        await _controller.Delete(Guid.NewGuid(), Guid.NewGuid(), default);
++        _orders.Verify(o => o.DeleteAsync(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()));
++    }
+diff --git a/Tests/OrderServiceTests.cs b/Tests/OrderServiceTests.cs
++    [Test] public void Order_Name_IsName() => Assert.That(new Order { Name = "a" }.Name, Is.EqualTo("a"));

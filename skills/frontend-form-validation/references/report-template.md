@@ -43,9 +43,8 @@ installed, render the same structure as an RTL widget through that skill (see
 ## Optional: RTL widget via arabic-tech-explainer
 
 Use this path only when the user writes Arabic and `arabic-tech-explainer` is installed. **Do not write
-the CSS from scratch** — load the `mockup` module (`visualize:read_me` modules:["mockup"]) and start
-from the template in `arabic-tech-explainer/references/rtl_widget_template.md`. The structure above
-still applies.
+the CSS from scratch** — load that skill, start from its `references/rtl_page.html`, and render it where
+the skill says (an inline widget or an HTML file). The structure above still applies.
 
 ### Typography rules (the same as arabic-tech-explainer)
 - Container `dir="rtl"` and `text-align:right`.

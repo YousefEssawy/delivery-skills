@@ -4,11 +4,10 @@
 > consistent **structure, layout, and naming** convention to follow when adding
 > new controllers.
 >
-> Treat this as **guidance**, not a hard contract tied to any one project.
-> Keep the *shape* of every rule; swap any concrete type name (base
-> controller, response wrapper, logger, etc.) for whatever the target
-> project already uses. When in doubt, find one existing controller in the
-> project and mirror it.
+> These are **defaults for what the project does not settle itself**. The project's written
+> rules and the pattern most of its controllers follow come first (see `SKILL.md`). Keep the
+> *shape* of a rule, and swap any concrete type name (base controller, response wrapper,
+> logger) for the project's own.
 >
 > **Assumed infrastructure (adapt as needed):** JWT bearer auth with a shared
 > base controller exposing the JWT subject (with another auth setup, use the
@@ -123,15 +122,3 @@ namespace Api.Controllers.V1.Management.Things
     }
 }
 ```
-
-## Per-project calibration (the "swap concrete names" rule, made explicit)
-Before auditing or writing, infer these from a sample of the project's existing
-controllers and treat them as the project's baseline — do NOT impose values from
-another project:
-- Base controller type name (the JWT-subject base).
-- Route prefix shape (e.g. role-segmented `api/admin/v{version}/…`).
-- Whether `[ProducesResponseType]` is used project-wide (if absent everywhere,
-  its absence is NOT a finding).
-- Dominant DELETE style (route-id vs body) and DI shape (logger present or not).
-A controller is a finding when it diverges from the project's own dominant pattern,
-or breaks a rule above that the project has no consistent convention of its own for.

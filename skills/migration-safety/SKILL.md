@@ -1,16 +1,10 @@
 ---
 name: migration-safety
-description: |
-  Before merging or promoting, find every database migration between the deployed branch and the
-  tip and classify each one: schema-only (new table, column or index - safe), schema that can fail
-  on existing rows (new unique index, NOT NULL without default) or data-changing (UPDATE, DELETE,
-  backfill, renumbering, a type change that rewrites data, dropping a column that holds data). For
-  each risky one: table, columns and rows, a read-only COUNT per environment, whether Down restores
-  the data, what cannot be restored, the backup to take first, and a one-message summary for the
-  approver. Stops the release until approved. Covers EF Core, Django, Rails, Flyway, Liquibase,
-  Prisma, Laravel and raw SQL. Use before a merge or promotion that carries migrations, or when the
-  user says "check the migrations", "is this migration safe", "does this change data", "شوف
-  الـ migrations", "الـ migration دي بتغير داتا؟", "ينفع نرفع الـ migration".
+description: >-
+  Classify every database migration between the deployed branch and the tip as schema-only, able to fail on
+  existing rows, or data-changing, with a COUNT query, what Down restores and what to back up, and hold the
+  release for approval. Use before a merge or release that carries migrations, or for "check the migrations",
+  "is this migration safe", "شوف الـ migrations", "الـ migration دي بتغير داتا؟".
 ---
 
 # migration-safety

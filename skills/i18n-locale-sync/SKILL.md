@@ -1,7 +1,10 @@
 ---
 name: i18n-locale-sync
 description: >-
-  Keep a project's translation/locale files in perfect sync - add new user-facing keys to EVERY locale at once (never just the default language), verify all locales have identical key sets, and catch hard-coded UI strings that bypass i18n. Use WHENEVER you add or change user-facing text in an internationalised app, or the user says 'add a translation', 'add the i18n keys', 'did I miss any Arabic/French keys', 'check the locales are in sync', 'are the translation files consistent', or is building a feature with new labels, messages, placeholders, or validation text. Reach for it right after writing UI text with a t()/transloco/i18n reference, because the classic bug is adding a key to en and forgetting the other locale files - the app then shows a raw key or falls back silently for other-language users, and nothing in the build catches it. Framework-agnostic: handles JSON, ARB, YAML, and gettext (.po) across react-i18next, Transloco/ngx-translate, vue-i18n, Flutter, and plain key/value setups.
+  Use BEFORE adding or changing any text that users see (a button, label, message or placeholder) in an app that
+  has translation files, even when nobody mentions translation: a key missing from one locale breaks that
+  language with no build error. Keeps all locales on the same keys and finds hard-coded text. Also for "add a
+  translation", "check the locales are in sync", "ضيف الترجمة", "ناقص ترجمة". JSON, ARB, YAML and gettext.
 ---
 
 # i18n Locale Sync

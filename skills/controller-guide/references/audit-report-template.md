@@ -1,25 +1,33 @@
 # Controller Audit Report — `<project / area>`
 
-> Read-only audit. Nothing was modified. Rules sourced from the bundled
-> `controller-code-style-guide.md`. Project-specific names below were
-> **calibrated** from existing controllers, not imposed.
+> Read-only audit. Nothing was modified. Each rule comes from the project first, and from the bundled
+> guide only where the project does not settle it.
 
-## Calibrated project baseline
-| Aspect | Detected value |
-|---|---|
-| Base controller | `<e.g. ApiControllerBase>` |
-| Route prefix shape | `<e.g. api/v{version:apiVersion}/management/…>` |
-| `[ProducesResponseType]` used project-wide? | `<yes / no — if no, absence is not a finding>` |
-| Dominant DELETE style | `<route-id `delete/{id}` / body>` |
-| DI shape (logger consistently injected?) | `<yes / no>` |
+## Baseline
+| Aspect | This project | Source (written rule / majority, n of m / guide) |
+|---|---|---|
+| Route style and prefix | `<e.g. REST, api/v{version:apiVersion}/orders>` | |
+| Namespace style | | |
+| Class naming | | |
+| Base controller | | |
+| Current user read from | | |
+| `[ProducesResponseType]` | | |
+| Delete style | | |
+| Error handling and validation | | |
+| Injected services | | |
+
+## Safety findings
+| File | Line | Problem | Fix |
+|---|---|---|---|
+| `<none, or one row each>` | | | |
 
 ## Compliance matrix
 Legend: ✅ compliant · 🟡 partial · ❌ violation · — n/a
 
-| Controller | Block ns | Class name | Base ctrl | Action routes | Explicit binding | CT placement | Actor stamp | No try/catch | No manual validators | Field naming | One/file |
+| Controller | Namespace | Class name | Base | Routes | Binding | Token placement | Current user | Errors | Validation | Fields | One per file |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| `ManageXController.cs` | | | | | | | | | | | |
-| `ManageYController.cs` | | | | | | | | | | | |
+| `XController.cs` | | | | | | | | | | | |
+| `YController.cs` | | | | | | | | | | | |
 
 ## What's already covered (do NOT change)
 - `<rule>` — followed correctly across `<N>` controllers.
@@ -27,14 +35,14 @@ Legend: ✅ compliant · 🟡 partial · ❌ violation · — n/a
 ## What needs changing
 | File | Line | Rule violated | Suggested fix |
 |---|---|---|---|
-| `ManageXController.cs` | `L42` | `<rule>` | `<concrete fix>` |
+| `XController.cs` | `L42` | `<rule>` | `<concrete fix>` |
 
 ## Internal conflicts (controllers disagree with each other)
-- `<e.g. ManageX uses action-named routes; ManageY uses REST nesting — pick one>`
+- `<e.g. X uses action-named routes; Y uses REST nesting — pick one>`
 
 ## Priority
-1. **Consistency-breaking** (mixed patterns, wrong base, REST vs action routes): `<…>`
-2. **Correctness/safety** (missing actor stamp, try/catch, manual validators): `<…>`
+1. **Safety**: `<…>`
+2. **Consistency** (a controller that differs from the baseline): `<…>`
 3. **Cosmetic** (field naming, attribute order): `<…>`
 
 ## Interface-sync

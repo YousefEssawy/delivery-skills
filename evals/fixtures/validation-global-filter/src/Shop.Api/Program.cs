@@ -1,0 +1,10 @@
+using FluentValidation;
+using FluentValidation.AspNetCore;
+var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddFluentValidationAutoValidation();
+builder.Services.AddValidatorsFromAssemblyContaining<CreateCustomerRequestValidator>();
+builder.Services.Configure<ApiBehaviorOptions>(o => o.SuppressModelStateInvalidFilter = true);
+builder.Services.AddControllers(o => o.Filters.Add<ModelStateFilter>());
+var app = builder.Build();
+app.MapControllers();
+app.Run();

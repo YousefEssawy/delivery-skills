@@ -13,7 +13,9 @@ import { repoRoot, skillsRoot, listSkillNames, listFilesRecursive } from './lib/
 import { extractFrontmatter, parseFrontmatter } from './lib/frontmatter.mjs';
 
 const NAME_PATTERN = /^[a-z0-9-]+$/;
-const MAX_DESCRIPTION_CHARS = 1024;
+// Agents give the whole skill list a small budget (Claude Code: 1% of the context, about 8,000 characters on a 200K
+// model) and drop descriptions past it. This keeps all the skills of this repo inside it.
+const MAX_DESCRIPTION_CHARS = 450;
 const MAX_FILE_BYTES = 1024 * 1024;
 // Public files outside skills/ that are checked against the deny-list too.
 const DOC_PATHS = ['README.md', 'CHANGELOG.md', 'CONTRIBUTING.md', 'evals'];

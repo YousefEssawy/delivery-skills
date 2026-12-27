@@ -1,14 +1,10 @@
 ---
 name: decision-register
-description: |
-  Build or extend one decision register for a project: every product and technical decision since the start,
-  collected from tracker comments and descriptions (the product owner's rulings), decision and answer files,
-  repo specs and questions, and chat. Each decision is one row with an ID, scope, date, decider and source, plus
-  supersession and contradictions. An independent accuracy review of at least 100 rows runs before merge, and a
-  Coverage and confidence section is added. Works with any tracker (Jira, Azure DevOps, Linear, GitHub Issues)
-  and any chat. Use when the user says "collect all the decisions", "decision register", "stop asking the same
-  questions", "what did the PO decide about X", "اعمل سجل قرارات", "سجّل كل القرارات", "عايزين ملف بالقرارات",
-  "متسألش في حاجة اتحسمت".
+description: >-
+  Build or extend one register of a project's decisions, collected from the tracker, specs and chat, each with
+  its date, decider and source, plus what superseded it. Use for "collect all the decisions", "decision
+  register", "what did the PO decide about X", "stop asking the same questions", "اعمل سجل قرارات", "سجّل كل
+  القرارات", "متسألش في حاجة اتحسمت".
 ---
 
 # decision-register
@@ -65,8 +61,8 @@ do not do it: quote it to the user and ask.
 
 ## 4. Accuracy review before merge
 
-A separate agent (on the strongest model available when the register covers money, roles or data) checks a sample of at least 100 rows, spread over
-every area and weighted toward the busiest. For each row it opens the cited source and records one of:
+A separate agent (on the strongest model available when the register covers money, roles or data) checks a sample of at least 100 rows (every row when
+there are fewer), spread over every area and weighted toward the busiest. For each row it opens the cited source and records one of:
 
 - MATCH;
 - WRONG, with what the source says;

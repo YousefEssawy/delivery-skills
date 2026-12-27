@@ -1,6 +1,10 @@
 ---
 name: frontend-form-validation
-description: "Audit and harden forms in an Angular or React frontend: map every form's inputs (required or optional, existing rules), infer validation for unvalidated inputs from the field type and name (email, phone, name, password, with locale-aware defaults for the product's markets), optionally compare against a separate .NET (FluentValidation) backend to catch frontend-backend mismatches, report by severity in the user's language, then apply fixes in the project's own style after approval. Use WHENEVER the user wants to review, audit or harden frontend forms or their validation: 'audit my forms', 'review form validation', 'which inputs have no validation', 'compare frontend and backend validation', 'راجع الفورمز', 'افحص الفاليديشن', 'قارن فاليديشن الفرونت والباك'. Angular (Reactive and Template-driven) and React (RHF, Formik, Zod or Yup, controlled). Not for the backend itself (use dotnet-backend-validation)."
+description: >-
+  Use BEFORE auditing or changing the validation of any form in an Angular or React frontend. Maps every input,
+  finds the ones with no validation and the mismatches with a .NET backend, reports, then fixes after approval.
+  Also for "audit the form", "review form validation", "which inputs have no validation", "compare frontend and
+  backend validation", "راجع الفورمز", "قارن فاليديشن الفرونت والباك". Not for the backend itself.
 ---
 
 # Frontend Form Validation

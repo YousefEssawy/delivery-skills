@@ -199,11 +199,13 @@ Runs at the start of a story or bug and decides which skills apply, before any c
 
 > **Try:** "Start PROJ-124."
 >
-> **You get:** the skills to use while building and before committing, and every acceptance criterion mapped to a named test.
+> **You get:** the skills to use while building, before committing and on the way to QA, and every acceptance criterion mapped
+> to a named test.
 
 #### `change-impact-review`
-A before-and-after check for any edit, rename, delete or refactor. It searches the whole codebase first, checks every
-layer (database, backend, frontend, emails, PDFs, translations, docs), confirms the source of truth, then reports back.
+A before-and-after check for any edit, rename, delete or refactor. It searches the whole codebase first, and what it finds
+sets the depth: one line for a change nothing else sees, up to every layer (database, backend, frontend, emails, PDFs,
+translations, docs) for a price, a date or a permission.
 
 > **Try:** "Rename the event date field everywhere."
 >
@@ -229,13 +231,13 @@ unrelated, and commits only after you approve. It never pushes.
 ### Backend (.NET)
 
 #### `controller-guide`
-Audits, writes or reviews ASP.NET Core Web API controllers against a bundled style guide (routes, binding sources,
-responses, layering). The rules come from the skill itself, not from the project.
+Audits, writes or reviews ASP.NET Core Web API controllers (routes, binding sources, responses, layering) against the
+project's own conventions. A bundled style guide fills in what the project does not settle.
 
 > **Try:** "Audit my controllers."
 >
-> **You get:** a report per controller with each rule it breaks and the fix; or a new controller written to the guide, or to the
-> project's own convention where it differs.
+> **You get:** a report per controller with each rule it breaks and the fix, safety problems first; or a new controller that
+> looks like the ones you already have.
 
 #### `dotnet-backend-validation`
 Adds FluentValidation validators, or scans the backend for request models that have no validation. It detects the
@@ -293,7 +295,8 @@ values and lost placeholders, and finds strings hard-coded outside i18n.
 
 #### `arabic-tech-explainer`
 Explains English technical material in Arabic (Egyptian by default, or the variety you write in) while keeping the English terms, numbers and code as they are,
-rendered as a right-to-left widget so the mixed text never scrambles.
+rendered as a right-to-left page (an inline widget in the Claude apps, an HTML file in any other agent) so the mixed text
+never scrambles.
 
 > **Try:** "اشرح ده بالعربي" with a technical paragraph pasted.
 >

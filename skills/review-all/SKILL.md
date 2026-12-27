@@ -1,12 +1,10 @@
 ---
 name: review-all
-description: |
-  Full review of the work just done: read the actual diff, decide which review skills apply to
-  what changed, and run each of them, then report one merged list of findings. Use before
-  committing a full story, anything touching an API contract, data or a migration, or whenever
-  the user says "review all", "review everything", "full review", "/review-all", "راجع كل الشغل",
-  "راجع اللي اتعمل", "اعمل مراجعة شاملة". For a small fix, change-impact-review plus the one
-  relevant guard is enough; this skill is the full pass.
+description: >-
+  Full review of finished work: read the real diff, run every review skill that fits it, and report one merged
+  list by severity. Use before committing a full story or anything with an API contract, data or a migration, or
+  for "review all", "review everything", "full review", "راجع كل الشغل", "اعمل مراجعة شاملة". A small fix needs
+  only change-impact-review and one guard.
 ---
 
 # review-all

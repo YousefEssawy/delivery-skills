@@ -1,0 +1,6 @@
+On branch search-fix
+Changes not staged for commit:
+        modified:   README.md
+        modified:   src/search.ts
+Untracked files:
+        debug.log
