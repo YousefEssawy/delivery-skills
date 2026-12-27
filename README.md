@@ -16,6 +16,7 @@ supports.
 | [My skills](#my-skills) | The 17 skills in this repo |
 | [Skills I recommend](#skills-i-recommend) | Good skills by other people, installed from their own repos |
 | [Skill details](#skill-details) | What to type for each of my skills, and what you get back |
+| [Do they help?](#do-they-help) | The same tasks with the skills and without them |
 | [Maintaining this repo](#maintaining-this-repo) | Releases, evals and contributing |
 
 ---
@@ -34,8 +35,20 @@ npx skills update --global
 
 The installer asks which skills and which agents you want. An installed skill does not change until you run the update.
 
-Then just work: the agent picks a skill up on its own when your request matches it. You can also name it: "use
-qa-rehearsal on PROJ-123".
+Then just work: the agent usually picks a skill up on its own when your request matches it. To be sure, start a story with
+`skills-router`, or name the skill: "use qa-rehearsal on PROJ-123".
+
+<details>
+<summary>A skill is not picked up?</summary>
+
+- Name it in your request. For example, "add a Save draft button" says nothing about translation, so `i18n-locale-sync` may
+  not load; "add a Save draft button, use i18n-locale-sync" does it.
+- Do you have many skills installed? Claude Code gives the whole list
+  [1% of the model's context](https://code.claude.com/docs/en/skills.md) and drops the descriptions that do not fit, those of
+  the skills you use least first. Remove the skills you do not use, or give the list more room in
+  `~/.claude/settings.json`: `"skillListingBudgetFraction": 0.02`.
+
+</details>
 
 <details>
 <summary>More ways to install</summary>
@@ -76,7 +89,7 @@ Everything in this table lives in this repo, and I maintain it.
 | **Plan** | [`skills-router`](#skills-router) | Picks the checks for this task and maps every acceptance criterion to a test |
 | **Build** | [`change-impact-review`](#change-impact-review) | Finds every place an edit, rename or delete touches, before and after |
 | Build, any stack | [`date-kind-guard`](#date-kind-guard) | Stops dates shifting by a day between time zones |
-| Build, .NET | [`controller-guide`](#controller-guide) | Audits and writes Web API controllers against one style guide |
+| Build, .NET | [`controller-guide`](#controller-guide) | Audits and writes Web API controllers in the project's own style |
 | Build, .NET | [`dotnet-backend-validation`](#dotnet-backend-validation) | Adds validators and finds requests with no validation |
 | Build, .NET | [`dotnet-backend-testing`](#dotnet-backend-testing) | Writes unit tests and finds code with none |
 | Build, frontend | [`frontend-form-validation`](#frontend-form-validation) | Audits Angular and React forms, and compares them with a .NET backend |
@@ -185,7 +198,8 @@ QA. It extends the rules file a repo already has, and proposes `CLAUDE.md` lines
 
 #### `decision-register`
 Collects every product and technical decision from the tracker, files, specs and chat into one register, one row each with
-its date, decider and source. Before merge, a separate agent checks at least 100 rows against their sources.
+its date, decider and source. Before merge, a separate agent checks at least 100 rows against their
+sources, or every row when there are fewer.
 
 > **Try:** "Collect all the decisions we made so we stop asking the product owner the same questions."
 >
@@ -249,8 +263,8 @@ project with none gets a small action filter that also runs async rules.
 > **You get:** the list of unvalidated requests, or a validator wired into the project's existing pattern.
 
 #### `dotnet-backend-testing`
-Writes NUnit unit tests (constraint model and Moq), or scans for services, methods and validators with no tests.
-It uses the test framework the project already has.
+Writes unit tests in the framework the project already has (NUnit with Moq when it has none), or scans for services, methods
+and validators with no tests.
 
 > **Try:** "Write tests for OrderService" or "What is missing test coverage?"
 >
@@ -304,6 +318,30 @@ never scrambles.
 
 ---
 
+## Do they help?
+
+I ran the same tasks with the skills and without them, on small example projects, and a second model judged the answers
+against a list of expectations (Claude Sonnet for both, 27 December 2026).
+
+| Skills | Runs per task | Expectations met with the skills | Without |
+|---|---|---|---|
+| `arabic-tech-explainer`, `dotnet-backend-validation`, `evidence-comment`, `migration-safety`, `skills-router` | 3 | 132 of 132 | 86 of 132 |
+| The other 12 | 1 | 72 of 77 | 67 of 77 |
+
+What made the difference: in all three runs without the skills, the agent did not hold a data-changing migration for approval,
+did not map the acceptance criteria to named tests, and put an async rule where it fails with a 500.
+
+Read the numbers with care:
+
+- The five skills with three runs are the ones where an earlier run showed a difference. A few `skills-router` expectations
+  ask for a skill by its name, which nobody can meet without the skills.
+- For the other 12, a strong model did most of the work alone on these small, clean projects.
+- The agent had no shell and no browser, so this measures what it decides and writes, not a live run.
+
+You can [run them yourself](#evals).
+
+---
+
 ## Maintaining this repo
 
 ### Updating and releases
@@ -321,16 +359,24 @@ GitHub release, for installing by hand: one per skill plus `delivery-skills-all.
 ### Evals
 
 [`evals/evals.json`](evals/evals.json) holds behaviour checks for every skill: prompts that should and should not trigger
-it, and cases with the expectations a grader checks. Run them after changing a skill; see [evals/README.md](evals/README.md).
+it, and cases with the expectations a judge model checks. Run a skill's cases after changing it:
+
+```bash
+node scripts/run-evals.mjs cases --tag git-commit --model sonnet --runs 1
+```
+
+This needs Claude Code and uses **your own account**: every case three times costs tens of dollars at API prices, so start
+with one skill. CI does not run them. See [evals/README.md](evals/README.md).
 
 ### Contributing
 
 - Only skills written for this repo go under `skills/`. Recommend someone else's skill with a link in
   [Skills I recommend](#skills-i-recommend); never copy it here.
-- One folder per skill under `skills/`, with a `SKILL.md` whose front matter has `name` and `description`.
+- One folder per skill under `skills/`, with a `SKILL.md` whose front matter has `name` and `description`. The description is
+  450 characters at most, or CI fails: say when to use the skill first.
 - Keep project names, people, hosts and credentials out of every skill.
 - Every skill must work on any project: no project, company, person or host names. CI checks `skills/`, `evals/`,
-  README, CHANGELOG and CONTRIBUTING against a private deny-list kept outside this repo (the repository secret
+  README and CHANGELOG against a private deny-list kept outside this repo (the repository secret
   `DENY_LIST`, one term per line; locally `DENY_LIST_FILE=<path> node scripts/validate-skills.mjs`).
 - Add or update the skill's cases in `evals/evals.json`.
 - Add a `## vX.Y.Z` section to CHANGELOG.md, bump `.claude-plugin/plugin.json`, then tag `vX.Y.Z`.
