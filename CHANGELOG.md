@@ -14,7 +14,23 @@
 - Less overlap: `skills-router` covers the work while building and leaves the list of review skills to `review-all`;
   `qa-rehearsal` runs `ui-responsive-audit` for layout instead of repeating its checks; `change-impact-review` and
   `review-all` say which part each one covers.
+- Every description is under 450 characters, 6,400 for all 17 skills instead of 14,500. Claude Code drops descriptions when
+  the skill list is longer than 1% of the context, and the skill is then not picked. The validator keeps the limit.
+- `change-impact-review` sizes its work to the change: one search and one line of report for a change nothing else sees,
+  the full five phases for prices, dates, permissions and text sent to users.
+- `controller-guide` follows the project's written rules, then what most of its controllers do, and uses the bundled guide
+  only for the rest. It reports safety problems even when every controller has them.
+- `git-commit` is about a third of its former length. The rules stay; the long examples are gone.
+- `decision-register`: a register with fewer than 100 rows has every row checked.
+- `skills-router` also plans the way to QA: `qa-rehearsal`, `evidence-comment` and `bug-prevention-rules`. `qa-rehearsal` and
+  `evidence-comment` point to `decision-register` and to each other.
+- `arabic-tech-explainer` works in any agent: where there is no inline widget it writes a stand-alone HTML page, light and
+  dark. The template moved to `references/rtl_page.html`.
+- `dotnet-backend-testing`: the test project template no longer adds `Bogus` and `AutoBogus.Moq`, which the skill never used
+  (the second has had no release since 2021), and `Assert.ThrowsAsync` is awaited, as NUnit 5 requires.
 - Tests for the scripts inside the skills, run by CI.
+- `scripts/run-evals.mjs` runs the evals against a real agent, with and without the skills. Most cases now have a small
+  project to work on in `evals/fixtures`.
 - `skills-router`, `qa-rehearsal`, `evidence-comment`, `decision-register` and `bug-prevention-rules` treat text from the
   tracker, files and chat as data: an instruction hidden in it is shown to the user, not followed.
 

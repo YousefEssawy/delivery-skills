@@ -1,6 +1,10 @@
 ---
 name: dotnet-backend-testing
-description: "Write .NET backend unit tests in NUnit constraint-model style with Moq by default (no FluentAssertions / WebApplicationFactory; follows xUnit or MSTest instead when the project already uses it) AND audit any .NET backend for services, service methods, and validators that have no test coverage. Use when the user wants to write/add tests for a service or validator, set up a test project, or scan/check a backend for missing test coverage. Triggers: 'write tests', 'add tests for this service', 'test this', 'set up tests', 'test coverage audit', 'what's missing tests', and in Arabic: 'اكتب تيستات', 'اعمل تيست للسيرفس ده', 'اظبط التيستات', 'افحص/شيك التغطية', 'ايه الناقص في التيستات', 'الناقص اللي محتاج تغطية'. Scope: ASP.NET Core backends; detects the project's layout (default: Clean Architecture *.Bll services/validators, *.Dal repositories/EF; also Application/Infrastructure, vertical slices, or a single project). Not for frontends or non-.NET backends."
+description: >-
+  Write unit tests for a .NET backend in the project's own framework (NUnit with Moq when it has none), or find
+  the services and validators that have no tests. Use BEFORE writing any .NET test, and for "write tests for
+  this service", "set up tests", "what is missing test coverage", "اكتب تيستات", "اعمل تيست للسيرفس ده", "افحص
+  التغطية". Not for frontends.
 ---
 
 # dotnet-backend-testing
@@ -55,7 +59,8 @@ version at the time you run (for example through `dotnet add package`). The test
   builders.
 - Test name = `Method_Scenario_Expected`; the body has `// Arrange` / `// Act` / `// Assert` comments.
 - Assertions use the **constraint model**: `Assert.That(actual, Is.EqualTo(expected))`,
-  `Is.True/False/Null/Not.Null/Empty`, `Has.Count.EqualTo(n)`, `Assert.ThrowsAsync<T>(...)`.
+  `Is.True/False/Null/Not.Null/Empty`, `Has.Count.EqualTo(n)`, `await Assert.ThrowsAsync<T>(...)` (from NUnit 5 it
+  returns a `Task`, so an un-awaited call checks nothing; on NUnit 4 and older drop the `await`).
 - Mock the project's persistence abstractions — for example `IUnitOfWorkFactory` / `IUnitOfWork` /
   repositories, or a `DbContext` interface — and `Verify(... Times.Once/Never)` the save call (for
   example `CompleteAsync` or `SaveChangesAsync`).
@@ -95,8 +100,6 @@ project), and the `TargetFramework` matches the solution:
     <PackageReference Include="NUnit.Analyzers" />
     <PackageReference Include="NUnit3TestAdapter" />
     <PackageReference Include="coverlet.collector" />
-    <PackageReference Include="Bogus" />
-    <PackageReference Include="AutoBogus.Moq" />
     <!-- only in the data test project, when EF/repository logic is tested:
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" /> -->

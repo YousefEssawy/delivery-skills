@@ -1,12 +1,10 @@
 ---
 name: skills-router
-description: |
-  Run at the START of a story, bug fix or task to decide which installed skills (guards) apply,
-  before any code is written. Reads the task and the project instructions, lists the skills to use
-  while building and the ones to run before commit, and maps every acceptance criterion to a named
-  test. Use when the user says "/skills-router", "start this story", "start the task", "which
-  skills do we need", "ابدأ الستوري", "ابدأ التاسك", "ايه ال skills المناسبة", or when project
-  instructions say a story starts with the skills router.
+description: >-
+  Plan a story, bug or task before any code: which installed skills apply while building, before commit and on
+  the way to QA, and which test proves each acceptance criterion. Use at the START of work: "start PROJ-123",
+  "start this story", "which skills do we need", "ابدأ الستوري", "ابدأ التاسك", "ايه الـ skills المناسبة", or
+  when the project says a story starts with the router.
 ---
 
 # skills-router
@@ -31,6 +29,9 @@ instead of in QA. This skill only plans; it changes no code.
 Pick from the skills that are actually installed (check the available-skills list; never guess a
 name).
 
+**Before the first line**, when the criteria leave a product question open: look it up in the project's decision register.
+If the same questions keep coming back and there is no register, suggest `decision-register`.
+
 **While building**, one row per kind of work:
 
 | The task involves | Use |
@@ -52,9 +53,19 @@ name).
 | A small fix | `change-impact-review` (after the edit) plus the one or two guards that fit it, for example `test-guard` for the regression test, `ui-responsive-audit` for a screen, `docs-guard` for docs or `security-review` for auth |
 | A full story, or anything with a contract, data or a migration | `review-all`: it reads the real diff and picks the review skills, `migration-safety` for a migration included. Then an independent review by a separate agent |
 
+The commit message itself: `git-commit`.
+
 `review-all` holds the list of review skills per kind of change, so do not list them here. If it is not
 installed, name the installed review skills that fit the layers from step 1: `migration-safety` for any
 migration, `security-review` for auth and permissions, `docs-guard` for docs.
+
+**After the commit**, for a story that goes to a test environment and to QA (a small fix with no story skips this):
+
+| Step | Use |
+|---|---|
+| The build is on the test environment | `qa-rehearsal`: try every criterion live, the way QA will |
+| The rehearsal passed | `evidence-comment`: hand the story to QA with the evidence |
+| The sprint is over and bugs came back | `bug-prevention-rules` |
 
 ## 3. Map acceptance criteria to tests
 
@@ -67,7 +78,8 @@ bug gets a regression test named after its issue key.
 1. The task in one line, and the layers it touches.
 2. Skills to use while building, in order.
 3. Skills and project gates to run before commit.
-4. The criterion-to-test table.
-5. Anything ambiguous in the criteria that needs the user's decision before coding.
+4. Skills for after the commit, when the story goes to QA.
+5. The criterion-to-test table.
+6. Anything ambiguous in the criteria that needs the user's decision before coding.
 
-Then start the work with the first skill on the list. Do not invoke the before-commit skills now.
+Then start the work with the first skill on the list. Do not invoke the later skills now.

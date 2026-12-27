@@ -1,6 +1,10 @@
 ---
 name: dotnet-backend-validation
-description: "Add FluentValidation request validators through the validation mechanism the project already has (an async action filter when it has none) AND audit any .NET backend for request models that are missing validation. Use when the user wants to create/add a validator, validate a request model, wire up validation in a new project, or scan/check a backend for inputs with no validation. Triggers — 'add validation', 'create a validator', 'validate this request', 'set up validation', 'validation audit', 'what is missing validation', and in Arabic — 'اعمل فاليديشن', 'اعمل فاليديتور', 'اظبط الفاليديشن', 'افحص/شيك الحاجات اللي ملهاش فاليديشن', 'انهي ريكوست محتاج فاليديشن'. Scope — ASP.NET Core backends; detects the project's layout (default: Clean Architecture *.Api.Web + *.Bll + *.Dal; also Application/Infrastructure, vertical slices, or a single project). Not for frontends or non-.NET backends."
+description: >-
+  Add or change FluentValidation validators and rules in a .NET backend through the mechanism the project
+  already has, or find the requests that have no validation. Use BEFORE writing any validator or rule: an async
+  rule under auto-validation fails with a 500. Also "add validation", "create a validator", "which requests have
+  no validation", "اعمل فاليديشن", "افحص الفاليديشن في الباك". Not for frontends.
 ---
 
 # .NET Backend Validation

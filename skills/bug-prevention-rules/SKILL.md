@@ -1,14 +1,10 @@
 ---
 name: bug-prevention-rules
-description: |
-  Turn every real bug of past sprints into rules that stop it coming back. Each bug goes into a root-cause class
-  (bidi, wording, width, stale wording, error mapping, concurrency, sort/filter, side effect of a fix...). Each class
-  becomes a checkable rule with the bugs it would have prevented and where it is enforced: the builder brief, the
-  review checklist, a test helper, lint or the PR template. Adds a glossary of approved terms for the second
-  language, a one-screen pre-Ready-To-Test checklist, a PR template sweep line, and the proposed non-skippable
-  lines for each repo's CLAUDE.md (shown to the user, not applied). Works with any tracker and stack. Use when the
-  user says "stop these bugs from repeating", "rules from bugs", "lessons from the sprint", "bug-prevention",
-  "عايز رولز تمنع تكرار البجز", "اتعلمنا ايه من البجز", "قواعد للسبرنتات الجاية".
+description: >-
+  Turn closed bugs into prevention rules: read every bug with its comments, leave out the ones that were not
+  bugs, group the rest by root cause, and write checkable rules with where each is enforced. Use after a sprint
+  or a bug wave, or when the user says "why do these bugs keep coming back", "write prevention rules", "عايز
+  رولز تمنع تكرار البجز", "حلل البجز اللي اتقفلت".
 ---
 
 # bug-prevention-rules

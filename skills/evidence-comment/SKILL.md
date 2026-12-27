@@ -1,16 +1,10 @@
 ---
 name: evidence-comment
-description: |
-  Write the comment that hands a story to QA: the build or commit deployed, what changed per
-  acceptance criterion, the live checks with request, result and correlation id (or screenshot),
-  the automated tests by name, a "Decided behaviour and known limits" section citing decision keys
-  so QA does not file them as bugs, and what could not be produced on the test environment with the
-  test that covers it. Re-reads the story status first (never comments on a Done story), shows the
-  exact text before posting, uses the tracker's real mention syntax and formatting (Jira wiki
-  markup, Markdown for GitHub or Linear) and checks the posted comment rendered. Use after a deploy
-  to the test environment, before a story goes to QA, or when the user says "write the evidence
-  comment", "comment on the story", "hand it to QA", "اكتب كومنت الـ evidence", "اكتب الكومنت
-  على الستوري", "جهز الكومنت لـ QA".
+description: >-
+  Write the comment that hands a story to QA: the build, what was checked per acceptance criterion with request,
+  result and correlation id, the tests by name, decided behaviour and known limits. Shows the text before
+  posting. Use after a deploy to the test environment, or for "write the evidence comment", "hand it to QA",
+  "اكتب كومنت الـ evidence", "جهز الكومنت لـ QA".
 ---
 
 # evidence-comment
@@ -28,7 +22,8 @@ decided, QA tests the right thing and files fewer "bugs" that are decisions.
 - Confirm what is deployed on the test environment (build number, commit SHA, deploy run) and that
   it contains the story's commits.
 - Collect the evidence that already exists: live checks (`qa-rehearsal` output), test
-  names from the gate run, decision keys from the decision register. Do not write a check that was
+  names from the gate run, decision keys from the decision register
+  (`decision-register` builds one). Do not write a check that was
   not run.
 
 ## 2. Sections

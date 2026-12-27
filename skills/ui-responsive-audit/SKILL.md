@@ -1,7 +1,10 @@
 ---
 name: ui-responsive-audit
 description: >-
-  Systematically verify a web UI is responsive and free of layout bugs by driving it in a real browser across viewport sizes (including short heights), text directions (LTR/RTL), and colour schemes (light/dark), asserting in code - not by eye - that nothing overflows horizontally, no table or dialog breaks, and content stays inside the viewport. Use WHENEVER you built or changed any web UI and want to confirm it works across screen sizes, or the user says 'test the UI', 'check it's responsive', 'does it work on mobile', 'any layout bugs', 'check RTL / dark mode', or wants a browser UI test before calling work done. ESPECIALLY reach for it before declaring front-end work finished - a UI that looks fine at one window size routinely has a horizontal-scroll or clipped-content bug at another, and the point is that you never pass a UI test with a bug still on screen. Framework-agnostic: React, Angular, Vue, plain HTML, anything you open in a browser.
+  Check a web page or component for layout bugs in a real browser, across phone to desktop widths, short
+  heights, left-to-right and right-to-left, light and dark, with overflow asserted in code. Use after building
+  or changing any web UI and before calling it done, or for "check this page", "is it responsive", "any layout
+  bugs", "does it work on mobile", "check RTL", "شيك الشاشة على الموبايل".
 ---
 
 # UI Responsive Audit
