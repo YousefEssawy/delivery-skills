@@ -118,7 +118,7 @@ current-user id.
 
 **When the project's convention differs.** If the project consistently follows a different
 convention for one of these rules (for example REST routes or file-scoped namespaces in every
-controller) and the user prefers to keep it, report it **once** as "project convention differs from
+controller), report it **once** as "project convention differs from
 the guide" and measure consistency against the project's convention instead of flagging every
 controller.
 

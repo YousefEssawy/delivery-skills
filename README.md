@@ -178,7 +178,8 @@ responses, layering). The rules come from the skill itself, not from the project
 
 > **Try:** "Audit my controllers."
 >
-> **You get:** a report per controller with each rule it breaks and the fix; or a new controller written to the guide.
+> **You get:** a report per controller with each rule it breaks and the fix; or a new controller written to the guide, or to the
+> project's own convention where it differs.
 
 ### `dotnet-backend-validation`
 Adds FluentValidation validators with the auto-validation pattern, or scans the backend for request models that have no
@@ -198,7 +199,7 @@ It uses the test framework the project already has.
 > **You get:** tests named `Method_Scenario_Expected` in Arrange / Act / Assert form, or a coverage gap list.
 
 ### `date-kind-guard`
-Classifies a date or time field (calendar date, instant or wall-clock) and wires its storage, API, display and filters to
+Works with any stack. Classifies a date or time field (calendar date, instant or wall-clock) and wires its storage, API, display and filters to
 match, so a value never shifts by a day for users in another time zone.
 
 > **Try:** "Add a check-in date to bookings."
