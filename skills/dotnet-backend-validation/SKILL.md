@@ -84,12 +84,14 @@ grep -rn "AddFluentValidationAutoValidation\|AddValidatorsFromAssemblyContaining
 - Validators are registered **automatically** with `AddValidatorsFromAssemblyContaining<T>()` — **no**
   manual registration per validator.
 - An invalid request returns **400**. With `[ApiController]` that is automatic. Only when the project
-  sets `SuppressModelStateInvalidFilter = true`, or has no `[ApiController]`, each action needs:
+  sets `SuppressModelStateInvalidFilter = true`, or has no `[ApiController]`, something else must return it. If a globally registered action
+  filter already checks `ModelState`, that is enough: add nothing to the actions. Otherwise each action
+  needs:
   ```csharp
   if (!ModelState.IsValid) return BadRequest(ModelState);
   ```
   **Never turn that setting on in a project that does not have it:** it removes the automatic 400, so
-  every action without the check starts accepting invalid input. If the project returns validation
+  every action not covered by a check or a global filter starts accepting invalid input. If the project returns validation
   errors in its own envelope (a `ProblemDetails` factory, a custom response wrapper), keep that.
 - Validator messages are **i18n keys**, added to **every locale file the project has** (for example
   `en` and `ar`). If the project does not use i18n keys, use **clear English messages** in the style
