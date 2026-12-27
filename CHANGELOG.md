@@ -17,6 +17,8 @@
   `DENY_LIST_FILE=<path>`), names hits by line number only, and also checks README, CHANGELOG, CONTRIBUTING and
   `evals/`. A push to `main` or a release fails when the secret is missing.
 - README and eval examples no longer hint at a real product's market.
+- README reorganised: this repo's own skills in one table, and recommended skills by other authors listed apart, each
+  installed from its author's repo.
 
 ## v1.1.0 - 2026-10-16
 
