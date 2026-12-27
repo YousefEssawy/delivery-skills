@@ -32,7 +32,7 @@ name). Say which phase each one belongs to.
 |---|---|---|
 | Changing existing code or content | `change-impact-review` (before the edit) | `change-impact-review` (after) |
 | A bug fix | write the failing test first | `test-guard` |
-| A new feature that parallels an existing one | `clone-feature` | `clean-code-guard` |
+| A new feature that parallels an existing one | read every layer of the existing feature first | `clean-code-guard` |
 | .NET controllers / endpoints | `controller-guide` | `controller-guide` |
 | .NET request models | `dotnet-backend-validation` | `dotnet-backend-validation` |
 | .NET services, validators | `dotnet-backend-testing` | `test-guard` |
@@ -41,6 +41,7 @@ name). Say which phase each one belongs to.
 | User-facing text | `i18n-locale-sync` | `i18n-locale-sync` |
 | Date or time fields and filters | `date-kind-guard` | `date-kind-guard` |
 | Docs, specs, API docs | - | `docs-guard` |
+| Database migrations | - | `migration-safety` |
 | Auth, permissions, sensitive data | - | `security-review` |
 | A full story, a contract, data or a migration | - | `review-all` |
 

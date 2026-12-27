@@ -133,5 +133,5 @@ another project:
 - Whether `[ProducesResponseType]` is used project-wide (if absent everywhere,
   its absence is NOT a finding).
 - Dominant DELETE style (route-id vs body) and DI shape (logger present or not).
-A controller is a finding when it breaks the universal rules above OR diverges
-from the project's own dominant pattern.
+A controller is a finding when it diverges from the project's own dominant pattern,
+or breaks a rule above that the project has no consistent convention of its own for.

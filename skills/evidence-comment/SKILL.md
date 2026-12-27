@@ -24,7 +24,7 @@ decided, QA tests the right thing and files fewer "bugs" that are decisions.
 - **Story already Done:** do not comment. Tell the user and stop.
 - Confirm what is deployed on the test environment (build number, commit SHA, deploy run) and that
   it contains the story's commits.
-- Collect the evidence that already exists: live checks (`qa-rehearsal` output, smoke file), test
+- Collect the evidence that already exists: live checks (`qa-rehearsal` output), test
   names from the gate run, decision keys from the decision register. Do not write a check that was
   not run.
 

@@ -1,7 +1,7 @@
 ---
 name: controller-guide
 description: >-
-  Audit, write, or review Web API controllers against a self-contained controller
+  Audit, write, or review ASP.NET Core Web API controllers against a self-contained controller
   style guide. Use this skill WHENEVER the user wants to (1) audit / review / lint
   existing controllers for consistency, (2) write a new controller, or (3) check a
   controller against "the controller guide / controller style". Triggers — English:
@@ -83,7 +83,9 @@ Use this mode when the user asks to create or change a controller.
 1. Read `references/controller-code-style-guide.md`.
 2. Apply the rules directly, using the **calibrated** project constants (the
    project's actual base controller type and route-prefix shape — read one nearby
-   controller if you haven't calibrated yet).
+   controller if you haven't calibrated yet). Where the project's existing controllers
+   consistently differ from the guide (for example REST routes or file-scoped
+   namespaces), follow the project and say so.
 3. Show the code, then **build** to confirm it compiles
    (`dotnet build` on the relevant project).
 

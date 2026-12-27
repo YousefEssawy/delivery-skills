@@ -2,17 +2,20 @@
 
 ## Unreleased
 
-- New skills: `bug-prevention-rules`, `decision-register`, `ui-audit-before-after`.
-- `sprint-quality-report`:
-  - adds bug severity, weighted bugs per story (Critical 4, High 3, Medium 2, Low 1), fix time and git activity;
-  - sorts the latest sprint's real bugs by effect on use (affects use / cosmetic / change request);
-  - requires a hand check of the keyword-based not-a-bug matches;
-  - weighs severity in the grade and lists Azure DevOps among the trackers.
+- **Breaking:** removed eight skills: `bug-triage`, `clone-feature`, `mobile-qa-selftest`, `release-batch`,
+  `session-coordinator`, `sprint-kickoff`, `sprint-quality-report`, `ui-audit-before-after`.
+  v1.1.0 is the last release with the first seven; `ui-audit-before-after` was never released.
+- New skills: `bug-prevention-rules`, `decision-register`.
+- `dotnet-backend-validation`: no longer turns on `SuppressModelStateInvalidFilter` when it wires auto-validation. That
+  setting removes the automatic 400 of `[ApiController]`, so actions without a `ModelState` check accepted invalid input.
+- `controller-guide`: write mode follows the project's own convention where it consistently differs from the guide.
+- `review-all` and `skills-router` pick `migration-safety` when a change carries a migration.
+- Rules, numbers and stories that came from one project are now examples or gone, in `qa-rehearsal`,
+  `bug-prevention-rules`, `decision-register`, `evidence-comment`, `change-impact-review` and `arabic-tech-explainer`.
 - The private deny-list no longer lives in this repo: CI reads it from the repository secret `DENY_LIST` (locally
   `DENY_LIST_FILE=<path>`), names hits by line number only, and also checks README, CHANGELOG, CONTRIBUTING and
   `evals/`. A push to `main` or a release fails when the secret is missing.
 - README and eval examples no longer hint at a real product's market.
-- README: claude-setup-public installs the latest default branch, so `main` stays releasable.
 
 ## v1.1.0 - 2026-10-16
 

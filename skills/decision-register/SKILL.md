@@ -61,7 +61,7 @@ Never write anything to the tracker or chat while doing this.
 
 ## 4. Accuracy review before merge
 
-A separate agent (Opus for a register used on money, roles or data) checks a sample of at least 100 rows, spread over
+A separate agent (on the strongest model available when the register covers money, roles or data) checks a sample of at least 100 rows, spread over
 every area and weighted toward the busiest. For each row it opens the cited source and records one of:
 
 - MATCH;
@@ -70,9 +70,6 @@ every area and weighted toward the busiest. For each row it opens the cited sour
 - UNSOURCED.
 
 It also checks every contradiction's winner. Fix every finding before merge.
-
-Reference result: on the first real run, 95 of 103 sampled rows matched. One wrong winner would have reversed a rule
-about who may see a media file.
 
 ## 5. Coverage and confidence
 

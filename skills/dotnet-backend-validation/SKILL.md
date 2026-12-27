@@ -52,9 +52,10 @@ Before anything else, learn how the project is laid out. Do not assume.
 5. **Check that auto-validation is wired**: `grep` for
    - `AddFluentValidationAutoValidation`
    - `AddValidatorsFromAssemblyContaining`
-   - `SuppressModelStateInvalidFilter`
    - and the `FluentValidation.AspNetCore` package.
-   If any of these is missing → **run [Bootstrap](#bootstrap--only-if-auto-validation-is-not-wired-yet)**
+   Also note whether `SuppressModelStateInvalidFilter` is set and whether controllers carry
+   `[ApiController]`: together they decide who returns the 400 (see [Convention](#convention--the-standard-this-skill-applies)).
+   If any of the three is missing → **run [Bootstrap](#bootstrap--only-if-auto-validation-is-not-wired-yet)**
    before continuing. If the project already validates another way (a MediatR pipeline behaviour, an
    endpoint filter, manual `ValidateAsync` calls), report it and follow that mechanism instead of
    adding a second one, unless the user asks to switch.
@@ -82,11 +83,13 @@ grep -rn "AddFluentValidationAutoValidation\|AddValidatorsFromAssemblyContaining
   `{ValidatorsRoot}/{Domain}/` (default `{Project}.Bll/Validators/{Domain}/`).
 - Validators are registered **automatically** with `AddValidatorsFromAssemblyContaining<T>()` — **no**
   manual registration per validator.
-- The controller returns **400** with:
+- An invalid request returns **400**. With `[ApiController]` that is automatic. Only when the project
+  sets `SuppressModelStateInvalidFilter = true`, or has no `[ApiController]`, each action needs:
   ```csharp
   if (!ModelState.IsValid) return BadRequest(ModelState);
   ```
-  (this works because `SuppressModelStateInvalidFilter = true`). If the project returns validation
+  **Never turn that setting on in a project that does not have it:** it removes the automatic 400, so
+  every action without the check starts accepting invalid input. If the project returns validation
   errors in its own envelope (a `ProblemDetails` factory, a custom response wrapper), keep that.
 - Validator messages are **i18n keys**, added to **every locale file the project has** (for example
   `en` and `ar`). If the project does not use i18n keys, use **clear English messages** in the style
@@ -123,7 +126,6 @@ Do this **only** if Step 0 found the wiring missing:
 3. In `Startup` / `Program`:
    ```csharp
    services.AddFluentValidationConfig<SomeValidator>();
-   services.Configure<ApiBehaviorOptions>(o => o.SuppressModelStateInvalidFilter = true);
    ```
 4. If the host uses **Autofac** (`AutofacServiceProviderFactory`), these registrations flow into the
    container automatically, with **no** extra wiring.
