@@ -4,7 +4,7 @@ description: >-
   Explain English technical content in Arabic (Egyptian by default) with the technical terms kept in English, as
   a right-to-left page where mixed text never scrambles. Use when the user asks for an explanation in Arabic
   ("explain this in arabic", "اشرح ده بالعربي") or says an Arabic answer came out scrambled or unclear ("rtl
-  arabic with english"). Renders a widget or an HTML file, not chat text.
+  arabic with english"), and for follow-ups. Renders a widget or an HTML file, not chat text.
 ---
 
 # Arabic Technical Explainer

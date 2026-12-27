@@ -4,7 +4,7 @@ description: >-
   Write the comment that hands a story to QA: the build, what was checked per acceptance criterion with request,
   result and correlation id, the tests by name, decided behaviour and known limits. Shows the text before
   posting. Use after a deploy to the test environment, or for "write the evidence comment", "hand it to QA",
-  "اكتب كومنت الـ evidence", "جهز الكومنت لـ QA".
+  "اكتب كومنت الـ evidence", "اكتب الكومنت على الستوري", "جهز الكومنت لـ QA".
 ---
 
 # evidence-comment
