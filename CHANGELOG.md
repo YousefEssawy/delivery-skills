@@ -8,6 +8,7 @@
 - New skills: `bug-prevention-rules`, `decision-register`.
 - `dotnet-backend-validation`: no longer turns on `SuppressModelStateInvalidFilter` when it wires auto-validation. That
   setting removes the automatic 400 of `[ApiController]`, so actions without a `ModelState` check accepted invalid input.
+  A global filter that checks `ModelState` counts as that check.
 - `controller-guide`: write mode follows the project's own convention where it consistently differs from the guide.
 - `review-all` and `skills-router` pick `migration-safety` when a change carries a migration.
 - Rules, numbers and stories that came from one project are now examples or gone, in `qa-rehearsal`,

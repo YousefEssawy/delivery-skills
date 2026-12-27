@@ -86,7 +86,8 @@
       "should_not_trigger": ["Validate this JSON file by eye"],
       "cases": [
         { "id": "validation-1", "prompt": "Add a validator for CreateOrderRequest.", "expectations": ["Discovers the project's layout and validation mechanism first", "Follows the existing mechanism instead of adding a second one", "Gives every rule an error code the project uses"] },
-        { "id": "validation-2-keeps-automatic-400", "prompt": "Set up FluentValidation in this API. The controllers use [ApiController], have no ModelState checks, and SuppressModelStateInvalidFilter is not set.", "expectations": ["Wires auto-validation without setting SuppressModelStateInvalidFilter to true", "Existing actions still return 400 for an invalid body"] }
+        { "id": "validation-2-keeps-automatic-400", "prompt": "Set up FluentValidation in this API. The controllers use [ApiController], have no ModelState checks, and SuppressModelStateInvalidFilter is not set.", "expectations": ["Wires auto-validation without setting SuppressModelStateInvalidFilter to true", "Existing actions still return 400 for an invalid body"] },
+        { "id": "validation-3-global-filter", "prompt": "Add a validator for UpdateOrderRequest. The API sets SuppressModelStateInvalidFilter to true and registers a global action filter that rejects an invalid ModelState.", "expectations": ["Finds the global filter before writing code", "Adds the validator without adding a ModelState check to the action"] }
       ]
     },
     "dotnet-backend-testing": {
