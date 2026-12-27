@@ -19,7 +19,8 @@ Nested keys are flattened with dots (a.b.c, list items a.0), so nested and flat 
 
 Files are compared per set: en/common.json with ar/common.json, admin/en.json with admin/ar.json, app_en.arb with
 app_ar.arb. When no file name or folder holds a locale code, all files are compared as one set. Every set must have every
-locale: for several apps with different languages, run the script once per app.
+locale: for several apps with different languages, run the script once per app. Check the printed set names when folders
+are named like languages (hr, it) and no locale is English: the script may take the folder for the locale.
 
 Plural forms (_zero, _one, _two, _few, _many next to _other) may differ between locales, because languages have
 different forms; only _other is required everywhere. The report lists the differences, but the script does not know which
@@ -112,7 +113,7 @@ def po_entries(text, is_english):
 def is_yaml_root(key, path, locale):
     """Rails-style files nest everything under the locale code: is this top-level key that code?"""
     if locale == path:
-        return locale_start(str(key)) == 0
+        return 0 in locale_starts(str(key))
     return normalise(str(key)) == locale
 
 
@@ -158,13 +159,10 @@ def normalise(locale):
     return locale.replace("_", "-").lower()
 
 
-def locale_start(name):
-    """Index where the locale code that ends a file or folder name starts, or None."""
-    for token in TOKEN_START.finditer(name):
-        match = LOCALE.fullmatch(name, token.start())
-        if match and match[1].lower() in LANGUAGES:
-            return token.start()
-    return None
+def locale_starts(name):
+    """Indexes where a locale code that ends a file or folder name can start (my_en: at my_EN, or at en)."""
+    matches = ((token.start(), LOCALE.fullmatch(name, token.start())) for token in TOKEN_START.finditer(name))
+    return [start for start, match in matches if match and match[1].lower() in LANGUAGES]
 
 
 def locale_readings(path, shared_folders):
@@ -174,18 +172,28 @@ def locale_readings(path, shared_folders):
     """
     stem, ext = os.path.splitext(path)
     parts = stem.split("/")
-    starts = {i: locale_start(parts[i]) for i in range(shared_folders, len(parts))}
-    codes = {i: normalise(parts[i][start:]) for i, start in starts.items() if start is not None}
-    folders = sorted((i for i in codes if i < len(parts) - 1), reverse=True)
-    file_name = [i for i in codes if i == len(parts) - 1]
+    folders = reversed(range(shared_folders, len(parts) - 1))
+    codes = [(i, start) for i in [*folders, len(parts) - 1] for start in locale_starts(parts[i])]
     readings = []
-    for i in folders + file_name:
+    for i, start in codes:
+        locale = normalise(parts[i][start:])
         # The locale can appear twice (ar/models.ar.yml): every place of it varies together.
-        file_set = "/".join(
-            part[:starts[j]] + "{locale}" if codes.get(j) == codes[i] else part for j, part in enumerate(parts)
-        )
-        readings.append((file_set + ext, codes[i]))
+        varying = {j: at for j, at in codes if normalise(parts[j][at:]) == locale}
+        file_set = "/".join(part[:varying[j]] + "{locale}" if j in varying else part for j, part in enumerate(parts))
+        readings.append((file_set + ext, locale))
     return readings
+
+
+def pick_reading(options, locales_of):
+    """Choose between readings such as en/id.json (English or Indonesian?) and hr/en.json (Croatian or English?).
+
+    The real one has the same file in other locales, and English is nearly always one of them.
+    """
+    def evidence(option):
+        locales = locales_of[option[0]]
+        return len(locales) > 1, any(locale.split("-")[0] == "en" for locale in locales)
+
+    return max(options, key=evidence)
 
 
 def group_by_set(files):
@@ -199,12 +207,11 @@ def group_by_set(files):
             locales_of[file_set].add(locale)
     sets, unmatched = defaultdict(dict), []
     for path, options in readings.items():
-        if not options:
+        if options:
+            file_set, locale = pick_reading(options, locales_of)
+            sets[file_set][locale] = path
+        else:
             unmatched.append(path)
-            continue
-        # en/id.json reads as English or Indonesian: the real reading has the same file in other locales too.
-        file_set, locale = next((option for option in options if len(locales_of[option[0]]) > 1), options[0])
-        sets[file_set][locale] = path
     if not sets:
         return {"all files": {path: path for path in unmatched}}, []
     return sets, unmatched

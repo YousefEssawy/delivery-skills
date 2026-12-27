@@ -67,6 +67,9 @@ class LocaleParityTests(unittest.TestCase):
             },
             "feature folder named like a language": {"my/en.json": {"A": "x"}, "my/ar.json": {"A": "س"},
                                                     "home/en.json": {"B": "x"}, "home/ar.json": {"B": "س"}},
+            "file name that reads as language and region": {
+                "my_en.json": {"A": "x"}, "my_ar.json": {"A": "س"}, "no_en.json": {"B": "x"}, "no_ar.json": {"B": "س"},
+            },
             "locale in both the folder and the file name": {
                 "en/models.en.json": {"A": "x"}, "ar/models.ar.json": {"A": "س"},
             },
@@ -114,6 +117,10 @@ class LocaleParityTests(unittest.TestCase):
                 {"en/common.json": {"A": "x"}, "en/auth.json": {"A": "y"},
                  "ar/common.json": {"A": "س"}, "ar/auth.json": {}},
                 ["missing: A"]),
+            "feature folders that are all named like languages": (
+                {"hr/en.json": {"A": "x", "B": "y"}, "hr/ar.json": {"A": "س"},
+                 "it/en.json": {"A": "x", "B": "y"}, "it/ar.json": {"A": "س"}},
+                ["hr/ar.json", "it/ar.json", "missing: B"]),
             "shorter list": (
                 {"en.json": {"Steps": [{"t": "a"}, {"t": "b"}]}, "ar.json": {"Steps": [{"t": "س"}]}},
                 ["missing: Steps.1.t"]),
@@ -145,7 +152,7 @@ class LocaleParityTests(unittest.TestCase):
             with self.subTest(name):
                 self.assertEqual(code, 1, report)
                 for text in expected:
-                    self.assertIn(text, report)
+                    self.assertIn(text, report.replace("\\", "/"))
 
     def test_lost_placeholders_are_a_warning(self):
         cases = {
