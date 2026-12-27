@@ -154,7 +154,10 @@ When ANY of these appears in the change, treat as P0 and double-check everything
 
 Use these when they are installed (check the available-skills list; never guess a name):
 
-- A code-review skill (for example `code-review` or `review-all`) — Change Impact Review is a precondition for opening a PR.
+- `review-all`, for the full review of a finished story. It checks the whole diff with every review skill that fits; this skill
+  covers one change, starting **before** the edit. When `review-all` calls it after the work, phases 4 and 5 are enough if
+  phases 1 to 3 already ran.
+- `code-review`, for correctness bugs in the diff. Change Impact Review is a precondition for opening a PR.
 - A tech-debt skill, when duplicates are found that can't be deduped now.
 - A deploy-checklist skill, before any production deploy that touches user-facing values.
 - `i18n-locale-sync`, when the change touches translation files.

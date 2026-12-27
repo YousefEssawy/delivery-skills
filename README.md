@@ -238,9 +238,9 @@ responses, layering). The rules come from the skill itself, not from the project
 > project's own convention where it differs.
 
 #### `dotnet-backend-validation`
-Adds FluentValidation validators with the auto-validation pattern, or scans the backend for request models that have no
-validation. It detects the project's layout (layered, clean architecture, vertical slices) and follows the validation
-mechanism already in use.
+Adds FluentValidation validators, or scans the backend for request models that have no validation. It detects the
+project's layout (layered, clean architecture, vertical slices) and follows the validation mechanism already in use; a
+project with none gets a small action filter that also runs async rules.
 
 > **Try:** "Which requests have no validation?" or "Add a validator for CreateOrderRequest."
 >
@@ -282,12 +282,12 @@ light and dark, and checks in code that nothing overflows or breaks.
 > **You get:** a pass or fail per size, direction and theme, with the element that overflows and a screenshot.
 
 #### `i18n-locale-sync`
-Adds every new user-facing text to all locale files at once, checks that every locale has the same keys, and finds strings
-hard-coded outside i18n.
+Adds every new user-facing text to all locale files at once, checks every locale for missing keys, missing files, empty
+values and lost placeholders, and finds strings hard-coded outside i18n.
 
 > **Try:** "Add the labels for the new screen in English and Arabic."
 >
-> **You get:** the keys in every locale file, and a list of any missing keys or hard-coded strings.
+> **You get:** the keys in every locale file, and a list of anything missing, empty or hard-coded.
 
 ### Communication
 
@@ -309,7 +309,9 @@ rendered as a right-to-left widget so the mixed text never scrambles.
 through a PR with green CI. In Claude Code, update the plugin from `/plugin`. Every change is listed in
 [CHANGELOG.md](CHANGELOG.md), and releases are tagged `vMAJOR.MINOR.PATCH`.
 
-Every push and pull request runs `node scripts/validate-skills.mjs` and `node scripts/validate-evals.mjs` (Node 20+). Pushing
+Every push and pull request runs `node scripts/validate-skills.mjs` and `node scripts/validate-evals.mjs` (Node 20+), and
+the tests of the scripts that ship inside the skills: `python -m unittest discover -s tests` (Python 3 with PyYAML) and
+`node --test tests/*.test.mjs` (needs Chrome or Edge; set `CHROME_PATH` if it is not found). Pushing
 a tag such as `v1.1.0` validates, packages the skills (`node scripts/package-skills.mjs`) and attaches the zips to the
 GitHub release, for installing by hand: one per skill plus `delivery-skills-all.zip`.
 

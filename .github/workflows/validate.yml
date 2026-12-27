@@ -12,6 +12,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - name: Require the private deny-list on main
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:
@@ -29,3 +32,8 @@ jobs:
         run: node scripts/validate-skills.mjs
       - name: Validate evals
         run: node scripts/validate-evals.mjs
+      - name: Test the scripts inside the skills
+        run: |
+          python3 -m pip install --quiet pyyaml
+          python3 -m unittest discover -s tests
+          node --test tests/*.test.mjs

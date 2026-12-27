@@ -21,32 +21,37 @@ instead of in QA. This skill only plans; it changes no code.
 - Read the project instructions (`CLAUDE.md`, `AGENTS.md`, onboarding and spec docs) for required
   steps, gates and commands.
 - Name the layers the task touches: database or migration, backend API, validation, frontend UI,
-  forms, translations, dates, docs, API collection.
+  forms, translations, dates, auth and permissions, docs, API collection.
 
 ## 2. Route
 
 Pick from the skills that are actually installed (check the available-skills list; never guess a
-name). Say which phase each one belongs to.
+name).
 
-| The task involves | While building | Before commit |
-|---|---|---|
-| Changing existing code or content | `change-impact-review` (before the edit) | `change-impact-review` (after) |
-| A bug fix | write the failing test first | `test-guard` |
-| A new feature that parallels an existing one | read every layer of the existing feature first | `clean-code-guard` |
-| .NET controllers / endpoints | `controller-guide` | `controller-guide` |
-| .NET request models | `dotnet-backend-validation` | `dotnet-backend-validation` |
-| .NET services, validators | `dotnet-backend-testing` | `test-guard` |
-| Frontend forms | `frontend-form-validation` | `frontend-form-validation` |
-| Any web UI | - | `ui-responsive-audit` |
-| User-facing text | `i18n-locale-sync` | `i18n-locale-sync` |
-| Date or time fields and filters | `date-kind-guard` | `date-kind-guard` |
-| Docs, specs, API docs | - | `docs-guard` |
-| Database migrations | - | `migration-safety` |
-| Auth, permissions, sensitive data | - | `security-review` |
-| A full story, a contract, data or a migration | - | `review-all` |
+**While building**, one row per kind of work:
 
-A small fix gets `change-impact-review` plus the one or two relevant guards. A full story ends
-with `review-all` and an independent review by a separate agent.
+| The task involves | Use |
+|---|---|
+| Changing existing code or content | `change-impact-review`, before the edit |
+| A bug fix | write the failing test first |
+| A new feature that parallels an existing one | read every layer of the existing feature first |
+| .NET controllers / endpoints | `controller-guide` |
+| .NET request models | `dotnet-backend-validation` |
+| .NET services, validators | `dotnet-backend-testing` |
+| Frontend forms | `frontend-form-validation` |
+| User-facing text | `i18n-locale-sync` |
+| Date or time fields and filters | `date-kind-guard` |
+
+**Before commit**, by size:
+
+| The change | Use |
+|---|---|
+| A small fix | `change-impact-review` (after the edit) plus the one or two guards that fit it, for example `test-guard` for the regression test, `ui-responsive-audit` for a screen, `docs-guard` for docs or `security-review` for auth |
+| A full story, or anything with a contract, data or a migration | `review-all`: it reads the real diff and picks the review skills, `migration-safety` for a migration included. Then an independent review by a separate agent |
+
+`review-all` holds the list of review skills per kind of change, so do not list them here. If it is not
+installed, name the installed review skills that fit the layers from step 1: `migration-safety` for any
+migration, `security-review` for auth and permissions, `docs-guard` for docs.
 
 ## 3. Map acceptance criteria to tests
 

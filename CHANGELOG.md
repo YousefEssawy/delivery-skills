@@ -1,5 +1,21 @@
 # Changelog
 
+## v2.1.0 - 2026-12-27
+
+- `ui-responsive-audit`: the scanner no longer misses overflow inside a page shell or dialog that scrolls down. Such a
+  box has a computed `overflow-x: auto`, and the scanner took it for a deliberate sideways scroller.
+- `i18n-locale-sync`: the checker reports empty values, files a locale does not have, shorter lists and multi-line `.po`
+  entries, and warns about lost placeholders. A fuzzy `.po` entry counts as empty, and a YAML top-level key is dropped
+  only when it is the file's own locale. It no longer rejects plural forms that only some languages have, translations
+  split over several files, or files with a byte order mark. A file it cannot match to a locale, or cannot parse, fails the check.
+- `dotnet-backend-validation`: a project with no validation mechanism gets an async action filter instead of
+  `FluentValidation.AspNetCore`, which NuGet marks as legacy. Projects that use auto-validation keep it, with a warning
+  that an async rule there makes requests fail with a 500.
+- Less overlap: `skills-router` covers the work while building and leaves the list of review skills to `review-all`;
+  `qa-rehearsal` runs `ui-responsive-audit` for layout instead of repeating its checks; `change-impact-review` and
+  `review-all` say which part each one covers.
+- Tests for the scripts inside the skills, run by CI.
+
 ## v2.0.0 - 2026-12-27
 
 - **Breaking:** removed eight skills: `bug-triage`, `clone-feature`, `mobile-qa-selftest`, `release-batch`,

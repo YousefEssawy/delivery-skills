@@ -32,7 +32,7 @@ available-skills list; never guess a name). Name any that would apply but is mis
 
 | What changed | Skill |
 |---|---|
-| Any modified, renamed, moved or deleted existing code or content | `change-impact-review` |
+| Any modified, renamed, moved or deleted existing code or content | `change-impact-review` (if it already ran for these edits, only its phases 4 and 5) |
 | Production code in any language | `clean-code-guard` |
 | Test code | `test-guard` |
 | Database migrations | `migration-safety` |

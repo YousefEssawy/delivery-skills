@@ -10,8 +10,8 @@
  *
  * It answers three questions:
  *   1. Does the whole PAGE scroll horizontally?  (pageHasHScroll)
- *   2. Which elements overflow their own box and are NOT inside a deliberate horizontal scroller?
- *      (offenders — these are the real bugs; each comes with a CSS selector to fix)
+ *   2. Which elements overflow their own box and are NOT inside a box that scrolls horizontally?
+ *      (offenders — each comes with a CSS selector to fix)
  *   3. Which elements extend past the right edge of the viewport, or, for elements laid out RTL,
  *      past the left edge?  (pastViewport; each entry says which edge)
  *
@@ -20,9 +20,9 @@
  * (add your app's own dialog selector if it uses a custom component)
  * With no argument it scans the whole document.
  *
- * A wide element inside an `overflow-x: auto/scroll` ancestor is INTENTIONAL horizontal scroll
- * (e.g. a data table) and is deliberately ignored — the bug is a scrollbar somewhere that was
- * never meant to have one.
+ * Content inside a box that scrolls horizontally is not listed; the box itself is, with overflowX
+ * auto or scroll. If it is meant to scroll (e.g. the wrapper of a wide data table), ignore the entry;
+ * if not (a dialog body, a panel), it is the bug.
  */
 window.__overflowScan = function (rootSelector) {
   const roots = rootSelector
@@ -32,12 +32,13 @@ window.__overflowScan = function (rootSelector) {
   const vw = window.innerWidth;
   const de = document.documentElement;
 
-  // Is a given element inside an ancestor that legitimately scrolls horizontally?
+  // Is a given element inside an ancestor that really scrolls horizontally? The style alone cannot tell: `overflow-y: auto`
+  // makes the computed overflow-x `auto` too, so every page shell or dialog body would hide the overflow inside it.
   const inHorizontalScroller = (el) => {
     let p = el.parentElement;
     while (p && p !== document.body) {
       const ox = getComputedStyle(p).overflowX;
-      if (ox === 'auto' || ox === 'scroll') return true;
+      if ((ox === 'auto' || ox === 'scroll') && p.scrollWidth - p.clientWidth > 1) return true;
       p = p.parentElement;
     }
     return false;
