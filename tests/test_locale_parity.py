@@ -58,6 +58,9 @@ class LocaleParityTests(unittest.TestCase):
             },
             "three-letter language": {"en.json": {"A": "x"}, "fil.json": {"A": "y"}},
             "file names without a locale code": {"english.json": {"A": "x"}, "arabic.json": {"A": "س"}},
+            "shared parent folder that looks like a language": {
+                "app/english.json": {"A": "x"}, "app/arabic.json": {"A": "س"},
+            },
             "icu branches in different words": {
                 "en.json": {"A": "{n, plural, one {item} other {items}}"},
                 "ar.json": {"A": "{n, plural, one {عنصر} two {pair} other {عناصر}}"},

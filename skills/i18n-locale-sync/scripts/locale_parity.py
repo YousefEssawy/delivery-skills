@@ -138,12 +138,15 @@ def reading_at(parts, i, start):
     return file_set, parts[i][start:].replace("_", "-")
 
 
-def locale_readings(path):
-    """Every way to read a path as (file set, locale): file name first, then the nearest folder."""
-    stem, ext = os.path.splitext(os.path.abspath(path).replace("\\", "/"))
+def locale_readings(path, shared_folders):
+    """Every way to read a path as (file set, locale): file name first, then the nearest folder.
+
+    The first `shared_folders` folders hold every file, so they cannot tell locales apart and are not read.
+    """
+    stem, ext = os.path.splitext(path)
     parts = stem.split("/")
     exact, three_letter = [], []
-    for i in reversed(range(len(parts))):
+    for i in reversed(range(shared_folders, len(parts))):
         match = LOCALE_AT_END.search(parts[i])
         if match and match[1].lower() in LANGUAGES:
             exact.append(reading_at(parts, i, match.start()))
@@ -154,7 +157,9 @@ def locale_readings(path):
 
 def group_by_set(files):
     """Return ({file set: {locale: path}}, [paths with no recognisable locale])."""
-    readings = {path: locale_readings(path) for path in files}
+    full_paths = {path: os.path.abspath(path).replace("\\", "/") for path in files}
+    shared_folders = len(os.path.commonprefix([full.split("/")[:-1] for full in full_paths.values()]))
+    readings = {path: locale_readings(full, shared_folders) for path, full in full_paths.items()}
     # A path can be read in several ways (en/id.json): the reading most files share is the real one.
     popularity = Counter(file_set for options in readings.values() for file_set, _ in options)
     sets, unmatched = defaultdict(dict), []
