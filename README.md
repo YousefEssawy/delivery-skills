@@ -310,7 +310,7 @@ through a PR with green CI. In Claude Code, update the plugin from `/plugin`. Ev
 [CHANGELOG.md](CHANGELOG.md), and releases are tagged `vMAJOR.MINOR.PATCH`.
 
 Every push and pull request runs `node scripts/validate-skills.mjs` and `node scripts/validate-evals.mjs` (Node 20+), and
-the tests of the scripts that ship inside the skills: `python -m unittest discover -s tests` (Python 3) and
+the tests of the scripts that ship inside the skills: `python -m unittest discover -s tests` (Python 3 with PyYAML) and
 `node --test tests/*.test.mjs` (needs Chrome or Edge; set `CHROME_PATH` if it is not found). Pushing
 a tag such as `v1.1.0` validates, packages the skills (`node scripts/package-skills.mjs`) and attaches the zips to the
 GitHub release, for installing by hand: one per skill plus `delivery-skills-all.zip`.

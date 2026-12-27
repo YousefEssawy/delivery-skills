@@ -67,7 +67,7 @@ version at the time you run (for example through `dotnet add package`). The test
 - Test projects are grouped under a solution folder named **Tests**. The build must have **no
   warnings**.
 - Cover the **happy path + at least one failure path** for every method. Validators are tested with
-  FluentValidation `TestValidate`.
+  FluentValidation `TestValidate` (`TestValidateAsync` when the validator has an async rule).
 
 ---
 
@@ -158,7 +158,7 @@ package management (`Directory.Packages.props`), put the versions there instead.
 
 3. **Validator** → `{Logic}.Tests/Validators/{Domain}/{Validator}Tests.cs` using
    `FluentValidation.TestHelper`:
-   - `TestValidate`, `ShouldHaveValidationErrorFor(...).WithErrorMessage(...)`,
+   - `TestValidate` (it throws on async rules: use `await TestValidateAsync` there), `ShouldHaveValidationErrorFor(...).WithErrorMessage(...)`,
      `ShouldNotHaveAnyValidationErrors()`.
    - In `[SetUp]`: `ValidatorOptions.Global.DefaultRuleLevelCascadeMode = CascadeMode.Stop;` (match
      the cascade mode the application configures).
@@ -194,6 +194,6 @@ package management (`Directory.Packages.props`), put the versions there instead.
 
 - In the project's test style (default NUnit constraint model), in the right project (logic tests vs
   data tests).
-- Happy path + ≥1 failure path per method; validators with `TestValidate`.
+- Happy path + ≥1 failure path per method; validators with `TestValidate` or `TestValidateAsync`.
 - `dotnet test` green; `dotnet build` zero warnings.
 - No EF packages in the logic test project; test projects under a solution folder named **Tests**.

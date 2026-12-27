@@ -18,11 +18,13 @@ Supports JSON, ARB (Flutter - @-metadata keys ignored), YAML (needs PyYAML), and
 Nested keys are flattened with dots (a.b.c, list items a.0), so nested and flat files compare correctly.
 
 Files are compared per set: en/common.json with ar/common.json, admin/en.json with admin/ar.json, app_en.arb with
-app_ar.arb. When no file name or folder holds a locale code, all files are compared as one set.
+app_ar.arb. When no file name or folder holds a locale code, all files are compared as one set. Every set must have every
+locale: for several apps with different languages, run the script once per app.
 
 Plural forms (_zero, _one, _two, _few, _many next to _other) may differ between locales, because languages have
 different forms; only _other is required everywhere. The report lists the differences, but the script does not know which
-forms a language needs. In a .po file an empty msgstr is allowed for English, where gettext shows the msgid itself.
+forms a language needs. In a .po file an empty or fuzzy msgstr counts as empty, except in English,
+where gettext shows the msgid itself.
 
 Exit code: 0 if all locales match, 1 if not or a file could not be read or matched to a locale, 2 on wrong usage.
 """
@@ -31,19 +33,21 @@ import os
 import glob
 import json
 import re
-from collections import Counter, defaultdict
+from collections import defaultdict
 
-# ISO 639-1. A list, not a pattern: folders such as "ui" or "js" are not languages.
+# ISO 639-1, then the three-letter codes that apps use. A list, not a pattern: folders such as "ui" or "app" are not
+# languages.
 LANGUAGES = set(
     "aa ab ae af ak am an ar as av ay az ba be bg bh bi bm bn bo br bs ca ce ch co cr cs cu cv cy da de dv dz ee el en "
     "eo es et eu fa ff fi fj fo fr fy ga gd gl gn gu gv ha he hi ho hr ht hu hy hz ia id ie ig ii ik io is it iu ja jv ka "
     "kg ki kj kk kl km kn ko kr ks ku kv kw ky la lb lg li ln lo lt lu lv mg mh mi mk ml mn mr ms mt my na nb nd ne ng nl "
     "nn no nr nv ny oc oj om or os pa pi pl ps pt qu rm rn ro ru rw sa sc sd se sg si sk sl sm sn so sq sr ss st su sv sw "
-    "ta te tg th ti tk tl tn to tr ts tt tw ty ug uk ur uz ve vi vo wa wo xh yi yo za zh zu".split()
+    "ta te tg th ti tk tl tn to tr ts tt tw ty ug uk ur uz ve vi vo wa wo xh yi yo za zh zu "
+    "ary arz ast bho ceb chr ckb dsb fil fur gsw haw hmn hsb kab kok lij ltg mai nds nqo nso sah sat scn szl tzm vec yue "
+    "zgh".split()
 )
-REGION = r"(?:[-_][A-Za-z]{4})?(?:[-_](?:[A-Za-z]{2}|\d{3}))?"
-LOCALE_AT_END = re.compile(rf"(?:^|(?<=[._-]))([A-Za-z]{{2}}){REGION}$")
-THREE_LETTER_LOCALE = re.compile(rf"[a-z]{{3}}{REGION}")
+LOCALE = re.compile(r"([a-z]{2,3})(?:[-_][a-z]{4})?(?:[-_](?:[a-z]{2}|\d{3}))?", re.IGNORECASE)
+TOKEN_START = re.compile(r"^|(?<=[._-])")
 
 PLURAL_FORM = re.compile(r"(.*[._])(?:zero|one|two|few|many)")
 ICU_ARGUMENT = re.compile(r"\{\s*(\w+)\s*,\s*(?:plural|select|selectordinal)\s*,", re.ASCII)
@@ -67,36 +71,55 @@ def flatten(node, prefix=""):
     return entries
 
 
+def po_messages(text):
+    """Split a .po file into messages: {field name: [strings]}, with the "#," comments under "flags"."""
+    messages = [defaultdict(list)]
+    field = None
+    for line in map(str.strip, text.splitlines()):
+        if messages[-1]["msgstr"] and line.startswith(("#", "msgctxt ", "msgid ")):
+            messages.append(defaultdict(list))
+            field = None
+        if line.startswith("#,"):
+            messages[-1]["flags"].append(line)
+        match = PO_LINE.fullmatch(line)
+        if match and match[1]:
+            field = match[1]
+            messages[-1][field].append("")
+        if match and field:
+            messages[-1][field][-1] += match[2]
+    return messages
+
+
+def po_translation(message, is_english):
+    """The text gettext shows for a message, or "" when it would fall back to the msgid."""
+    forms = message["msgstr"]
+    # gettext skips fuzzy entries at run time, so for users they are untranslated.
+    is_fuzzy = any("fuzzy" in flags for flags in message["flags"])
+    if forms and all(forms) and not is_fuzzy:
+        return forms[-1]
+    return (message["msgid_plural"] or message["msgid"])[0] if is_english else ""
+
+
 def po_entries(text, is_english):
     """Map every msgid (with its context) of a .po file to its translation."""
-    entries = {}
-    for block in re.split(r"\n\s*\n", text):
-        fields = defaultdict(list)
-        field = None
-        for line in block.splitlines():
-            match = PO_LINE.fullmatch(line.strip())
-            if not match:
-                continue
-            if match[1]:
-                field = match[1]
-                fields[field].append("")
-            if field:
-                fields[field][-1] += match[2]
-        source = "".join(fields["msgid"])
-        if not source:
-            continue
-        translations = fields["msgstr"]
-        translation = translations[-1] if translations and all(translations) else ""
-        if is_english:
-            translation = translation or "".join(fields["msgid_plural"]) or source
-        entries[" | ".join(fields["msgctxt"] + [source])] = translation
-    return entries
+    return {
+        " | ".join(message["msgctxt"] + message["msgid"]): po_translation(message, is_english)
+        for message in po_messages(text)
+        if any(message["msgid"])
+    }
+
+
+def is_yaml_root(key, path, locale):
+    """Rails-style files nest everything under the locale code: is this top-level key that code?"""
+    if locale == path:
+        return locale_start(str(key)) == 0
+    return normalise(str(key)) == locale
 
 
 def load_entries(path, locale):
     """Return {key: text} for a locale file, or raise with a readable message."""
     ext = os.path.splitext(path)[1].lower()
-    with open(path, "r", encoding="utf-8") as f:
+    with open(path, "r", encoding="utf-8-sig") as f:
         text = f.read()
 
     if ext in (".json", ".arb"):
@@ -108,15 +131,14 @@ def load_entries(path, locale):
         except ImportError:
             raise RuntimeError("YAML file found but PyYAML is not installed (pip install pyyaml)")
         document = yaml.safe_load(text) or {}
-        # Rails-style files nest everything under the locale code; unwrap a single top-level key.
         if isinstance(document, dict) and len(document) == 1:
-            only = next(iter(document.values()))
-            if isinstance(only, dict):
-                document = only
+            (root, content), = document.items()
+            if isinstance(content, dict) and is_yaml_root(root, path, locale):
+                document = content
         return flatten(document)
 
     if ext == ".po":
-        return po_entries(text, is_english=re.split("[-_]", locale)[0].lower() == "en")
+        return po_entries(text, is_english=locale.split("-")[0] == "en")
 
     raise RuntimeError(f"Unsupported locale format: {ext}")
 
@@ -132,27 +154,38 @@ def collect_files(args):
     return list(dict.fromkeys(files))
 
 
-def reading_at(parts, i, start):
-    """Read parts[i][start:] as the locale: return (file set, locale)."""
-    file_set = "/".join(parts[:i] + [parts[i][:start] + "{locale}"] + parts[i + 1:])
-    return file_set, parts[i][start:].replace("_", "-")
+def normalise(locale):
+    return locale.replace("_", "-").lower()
+
+
+def locale_start(name):
+    """Index where the locale code that ends a file or folder name starts, or None."""
+    for token in TOKEN_START.finditer(name):
+        match = LOCALE.fullmatch(name, token.start())
+        if match and match[1].lower() in LANGUAGES:
+            return token.start()
+    return None
 
 
 def locale_readings(path, shared_folders):
-    """Every way to read a path as (file set, locale): file name first, then the nearest folder.
+    """Every way to read a path as (file set, locale): the nearest folder first, the file name last.
 
     The first `shared_folders` folders hold every file, so they cannot tell locales apart and are not read.
     """
     stem, ext = os.path.splitext(path)
     parts = stem.split("/")
-    exact, three_letter = [], []
-    for i in reversed(range(shared_folders, len(parts))):
-        match = LOCALE_AT_END.search(parts[i])
-        if match and match[1].lower() in LANGUAGES:
-            exact.append(reading_at(parts, i, match.start()))
-        elif THREE_LETTER_LOCALE.fullmatch(parts[i]):
-            three_letter.append(reading_at(parts, i, 0))
-    return [(file_set + ext, locale) for file_set, locale in exact or three_letter]
+    starts = {i: locale_start(parts[i]) for i in range(shared_folders, len(parts))}
+    codes = {i: normalise(parts[i][start:]) for i, start in starts.items() if start is not None}
+    folders = sorted((i for i in codes if i < len(parts) - 1), reverse=True)
+    file_name = [i for i in codes if i == len(parts) - 1]
+    readings = []
+    for i in folders + file_name:
+        # The locale can appear twice (ar/models.ar.yml): every place of it varies together.
+        file_set = "/".join(
+            part[:starts[j]] + "{locale}" if codes.get(j) == codes[i] else part for j, part in enumerate(parts)
+        )
+        readings.append((file_set + ext, codes[i]))
+    return readings
 
 
 def group_by_set(files):
@@ -160,15 +193,18 @@ def group_by_set(files):
     full_paths = {path: os.path.abspath(path).replace("\\", "/") for path in files}
     shared_folders = len(os.path.commonprefix([full.split("/")[:-1] for full in full_paths.values()]))
     readings = {path: locale_readings(full, shared_folders) for path, full in full_paths.items()}
-    # A path can be read in several ways (en/id.json): the reading most files share is the real one.
-    popularity = Counter(file_set for options in readings.values() for file_set, _ in options)
+    locales_of = defaultdict(set)
+    for options in readings.values():
+        for file_set, locale in options:
+            locales_of[file_set].add(locale)
     sets, unmatched = defaultdict(dict), []
     for path, options in readings.items():
-        if options:
-            file_set, locale = max(options, key=lambda option: popularity[option[0]])
-            sets[file_set][locale] = path
-        else:
+        if not options:
             unmatched.append(path)
+            continue
+        # en/id.json reads as English or Indonesian: the real reading has the same file in other locales too.
+        file_set, locale = next((option for option in options if len(locales_of[option[0]]) > 1), options[0])
+        sets[file_set][locale] = path
     if not sets:
         return {"all files": {path: path for path in unmatched}}, []
     return sets, unmatched
@@ -182,12 +218,26 @@ def placeholders(text):
     return names | {f"%{explicit or position}" for position, explicit in positions}
 
 
+def without_icu_blocks(text):
+    """Drop every {name, plural|select, ...} block: the words of its branches look like variables."""
+    kept, block = "", ICU_ARGUMENT.search(text)
+    while block:
+        kept += text[:block.start()]
+        depth, end = 1, block.start() + 1
+        while depth and end < len(text):
+            depth += {"{": 1, "}": -1}.get(text[end], 0)
+            end += 1
+        text = text[end:]
+        block = ICU_ARGUMENT.search(text)
+    return kept + text
+
+
 def required_placeholders(texts):
-    """Variables every translation of one key must keep."""
-    # shortcut: with ICU plural/select only the argument itself is compared, because branch words in braces look like
-    # variables; parse the message properly if variables inside branches get lost.
-    icu_arguments = {name for text in texts for name in ICU_ARGUMENT.findall(text)}
-    return icu_arguments or set().union(*map(placeholders, texts))
+    """Variables that every translation of one key must keep."""
+    # shortcut: a variable inside an ICU branch is not required; parse the branches if such variables get lost.
+    return {
+        name for text in texts for name in placeholders(without_icu_blocks(text)) | set(ICU_ARGUMENT.findall(text))
+    }
 
 
 def optional_plural_forms(keys):
@@ -228,7 +278,7 @@ def print_limited(lines):
 
 
 def report_set(file_set, paths, entries, locales):
-    """Print the comparison of one file set; return (number of problems, number of lost placeholders)."""
+    """Print the comparison of one file set; return the numbers of (problems, lost placeholders, uneven plural forms)."""
     entries_by_locale = {locale: entries[path] for locale, path in sorted(paths.items())}
     all_keys = set().union(*entries_by_locale.values())
     plural_forms = optional_plural_forms(all_keys)
@@ -250,7 +300,7 @@ def report_set(file_set, paths, entries, locales):
     if uneven:
         print("  Note: plural forms only some locales have; check that each language has the forms it needs:")
         print_limited(uneven)
-    return sum(map(len, problems.values())) + len(set(locales) - set(paths)), len(lost)
+    return sum(map(len, problems.values())) + len(set(locales) - set(paths)), len(lost), len(uneven)
 
 
 def load_all(sets):
@@ -286,17 +336,18 @@ def main():
 
     print(f"Comparing {len(locales)} locales in {len(files)} files.\n")
     counts = [report_set(file_set, sets[file_set], entries, locales) for file_set in sorted(sets)]
-    problem_count, lost_count = map(sum, zip(*counts))
+    problem_count, lost_count, uneven_count = map(sum, zip(*counts))
     if unmatched:
-        print("NOT COMPARED: no locale code in the file or folder name (pass the locale files explicitly):")
+        print("NOT COMPARED: no known locale code in the file or folder name (leave these files out, or rename them):")
         print_limited(unmatched)
 
     print()
     if problem_count or unmatched:
         print("RESULT: locales are OUT OF SYNC - fix the problems above.")
         sys.exit(1)
-    to_check = f"; check {lost_count} lost placeholders above" if lost_count else ""
-    print(f"RESULT: all locales in sync - 0 problems{to_check}.")
+    to_check = [f"{lost_count} lost placeholders"] if lost_count else []
+    to_check += [f"{uneven_count} plural forms"] if uneven_count else []
+    print("RESULT: all locales in sync - 0 problems" + ("; check " + " and ".join(to_check) if to_check else "") + ".")
 
 
 if __name__ == "__main__":

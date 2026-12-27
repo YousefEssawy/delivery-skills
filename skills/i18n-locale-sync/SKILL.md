@@ -55,6 +55,7 @@ After editing, prove the locales match. Run
 explicitly). It compares each set of files across the locales (`en/auth.json` with `ar/auth.json`) and
 reports, **per locale**: missing keys, missing files, values left empty while another locale has text,
 and files that do not parse. Zero problems is the goal. It exits with 1 when it finds any.
+Every set must have every locale, so in a monorepo run it once per app.
 
 Two results need your judgement, and do not fail the check:
 

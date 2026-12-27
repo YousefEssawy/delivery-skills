@@ -110,7 +110,8 @@ grep -rn "MustAsync\|CustomAsync\|WhenAsync\|UnlessAsync\|SetAsyncValidator" --i
 - Validator messages are **i18n keys**, added to **every locale file the project has** (for example
   `en` and `ar`). If the project does not use i18n keys, use **clear English messages** in the style
   the project already uses.
-- Every new validator gets a **validator unit test** (FluentValidation `TestValidate`), written in the
+- Every new validator gets a **validator unit test** (FluentValidation `TestValidate`, or
+  `TestValidateAsync` when it has an async rule: `TestValidate` throws on those), written in the
   project's test style (see the `dotnet-backend-testing` skill; its default is NUnit).
 
 ---
@@ -123,7 +124,8 @@ every rule, async ones included, and returns the project's own validation 400. I
 [no longer recommend](https://docs.fluentvalidation.net/en/latest/aspnet.html) auto-validation for new projects.
 
 1. Add `FluentValidation.DependencyInjectionExtensions` (**latest stable** that supports the solution's target
-   framework; version 12 needs .NET 8 or later) to the host project. It brings `FluentValidation` with it.
+   framework; version 12 needs .NET 8 or later) to the host project, and `FluentValidation` of the same version to the
+   project that holds the validators (`{ValidatorsRoot}`) if that is another project.
 2. Add the filter to the host project:
    ```csharp
    using FluentValidation;
@@ -159,6 +161,7 @@ every rule, async ones included, and returns the project's own validation 400. I
    ```csharp
    using FluentValidation;
    using Microsoft.AspNetCore.Mvc;
+   using Microsoft.Extensions.DependencyInjection;
 
    public static class FluentValidationSetup
    {
@@ -217,7 +220,7 @@ every rule, async ones included, and returns the project's own validation 400. I
    A rule that needs the database or another service is async (`MustAsync`): add it only where Step 0 found a
    mechanism that awaits `ValidateAsync`, never under auto-validation.
 4. Add the **message keys** to **every locale file** the project has.
-5. Add a **validator test** (`TestValidate`).
+5. Add a **validator test** (`TestValidate`, or `TestValidateAsync` for async rules).
 6. `dotnet build` (**zero warnings**) + `dotnet test` (**green**).
 
 ---
@@ -248,6 +251,6 @@ every rule, async ones included, and returns the project's own validation 400. I
 
 - `AbstractValidator<T>` in `{ValidatorsRoot}/{Domain}/` (default `{Project}.Bll/Validators/{Domain}/`).
 - Message keys in **every** locale file.
-- Validator unit test (`TestValidate`) **green**.
+- Validator unit test (`TestValidate` / `TestValidateAsync`) **green**.
 - `dotnet build` **zero warnings**; `dotnet test` **green**.
 - **Only the target model** is affected (a request without a validator is not touched).

@@ -57,8 +57,8 @@ real web page for UI. For each claim, include the cases QA always tries:
   error code, field name, params).
 - **Web UI, layout:** run `ui-responsive-audit` on every page and dialog the story touches, in every
   supported language, and record its result as the claim's evidence. If it is not installed, check in a
-  real browser: phone, tablet and desktop widths, a short window height, both directions when the
-  product has RTL, light and dark if themed.
+  real browser: phone, tablet and desktop widths, the project's own breakpoints, a short window height,
+  both directions when the product has RTL, light and dark if themed.
 - **Web UI, behaviour:** open every dialog the story touches, open each select **by clicking it**, and,
   in an RTL language, look at every empty field (an empty field with `dir="auto"` renders left to
   right). Keep a screenshot.

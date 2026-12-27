@@ -21,7 +21,7 @@ instead of in QA. This skill only plans; it changes no code.
 - Read the project instructions (`CLAUDE.md`, `AGENTS.md`, onboarding and spec docs) for required
   steps, gates and commands.
 - Name the layers the task touches: database or migration, backend API, validation, frontend UI,
-  forms, translations, dates, docs, API collection.
+  forms, translations, dates, auth and permissions, docs, API collection.
 
 ## 2. Route
 
@@ -46,12 +46,12 @@ name).
 
 | The change | Use |
 |---|---|
-| A small fix | `change-impact-review` (after the edit) plus the one or two guards that fit it, for example `test-guard` for the regression test or `ui-responsive-audit` for a screen |
+| A small fix | `change-impact-review` (after the edit) plus the one or two guards that fit it, for example `test-guard` for the regression test, `ui-responsive-audit` for a screen, `docs-guard` for docs or `security-review` for auth |
 | A full story, or anything with a contract, data or a migration | `review-all`: it reads the real diff and picks the review skills, `migration-safety` for a migration included. Then an independent review by a separate agent |
 
 `review-all` holds the list of review skills per kind of change, so do not list them here. If it is not
-installed, name the installed review skills that fit the layers from step 1, and `migration-safety`
-for any migration.
+installed, name the installed review skills that fit the layers from step 1: `migration-safety` for any
+migration, `security-review` for auth and permissions, `docs-guard` for docs.
 
 ## 3. Map acceptance criteria to tests
 

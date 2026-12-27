@@ -39,7 +39,7 @@ because dialogs are where most of these bugs hide.
 
 | Axis | Values to cover | Why |
 |---|---|---|
-| Width | ~375 (mobile), ~768 (tablet), ~1280+ (desktop) | Catches stacking, wrapping, off-screen content |
+| Width | ~375 (mobile), ~768 (tablet), ~1280+ (desktop), and just below and above each of the project's own breakpoints | Catches stacking, wrapping, off-screen content |
 | **Height** | at least one **short** height (~600px) | **The most-missed axis.** A short viewport forces a vertical scrollbar, which is what triggers a whole class of horizontal-overflow bugs |
 | Direction | `dir=ltr` and `dir=rtl` if the app supports RTL | Logical-property mistakes and hard-coded left/right only show in RTL |
 | Theme | light and dark, if the app themes | Hard-coded colours / `bg-white`-on-dark only show in one theme |

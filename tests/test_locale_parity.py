@@ -61,6 +61,21 @@ class LocaleParityTests(unittest.TestCase):
             "shared parent folder that looks like a language": {
                 "app/english.json": {"A": "x"}, "app/arabic.json": {"A": "س"},
             },
+            "namespaces named like languages": {
+                "en/id.json": {"A": "x"}, "en/no.json": {"B": "x"}, "en/is.json": {"C": "x"},
+                "ar/id.json": {"A": "س"}, "ar/no.json": {"B": "س"}, "ar/is.json": {"C": "س"},
+            },
+            "feature folder named like a language": {"my/en.json": {"A": "x"}, "my/ar.json": {"A": "س"},
+                                                    "home/en.json": {"B": "x"}, "home/ar.json": {"B": "س"}},
+            "locale in both the folder and the file name": {
+                "en/models.en.json": {"A": "x"}, "ar/models.ar.json": {"A": "س"},
+            },
+            "same region written in two ways": {
+                "a/en.json": {"A": "x"}, "a/pt-BR.json": {"A": "y"}, "b/en.json": {"B": "x"}, "b/pt_br.json": {"B": "y"},
+            },
+            "byte order mark": {"en.json": '\ufeff{"A": "x"}', "ar.json": {"A": "س"}},
+            "yaml rooted at its locale": {"en.yml": "en:\n  a: x\n", "ar.yml": "ar:\n  a: س\n"},
+            "yaml with a single section": {"en.yml": "menu:\n  a: x\n", "ar.yml": "menu:\n  a: س\n"},
             "icu branches in different words": {
                 "en.json": {"A": "{n, plural, one {item} other {items}}"},
                 "ar.json": {"A": "{n, plural, one {عنصر} two {pair} other {عناصر}}"},
@@ -105,6 +120,18 @@ class LocaleParityTests(unittest.TestCase):
             "file that cannot be matched to a locale": (
                 {"en.json": {"A": "x"}, "ar.json": {"A": "س"}, "arabic-old.json": {"A": "س"}}, ["arabic-old.json"]),
             "unparseable file": ({"en.json": {"A": "x"}, "ar.json": "{"}, ["PARSE ERRORS", "ar.json"]),
+            "yaml sections with different names": (
+                {"en.yml": "menu:\n  a: x\n", "ar.yml": "other:\n  a: س\n"}, ["missing: menu.a"]),
+            "yaml rooted at another locale": (
+                {"en.yml": "en:\n  a: x\n", "ar.yml": "en:\n  a: س\n"}, ["missing: a"]),
+            "fuzzy po entry": (
+                {"en.po": PO_HEADER + 'msgid "Save"\nmsgstr ""\n',
+                 "ar.po": PO_HEADER + '#: a.c:1\n#, c-format, fuzzy\nmsgid "Save"\nmsgstr "حفظ"\n'},
+                ["empty: Save"]),
+            "po entries without blank lines": (
+                {"en.po": PO_HEADER + 'msgid "A"\nmsgstr ""\nmsgid "B"\nmsgstr ""\n',
+                 "ar.po": PO_HEADER + 'msgid "A"\nmsgstr "س"\n'},
+                ["missing: B"]),
             "untranslated po entry": (
                 {"en.po": PO_HEADER + 'msgid "Save"\nmsgstr "Save"\n', "ar.po": PO_HEADER + 'msgid "Save"\nmsgstr ""\n'},
                 ["empty: Save"]),
@@ -125,6 +152,9 @@ class LocaleParityTests(unittest.TestCase):
             "named": ({"en.json": {"Hi": "Hello {{name}}"}, "ar.json": {"Hi": "اهلا"}}, "ar: Hi (lost name)"),
             "printf": ({"en.json": {"A": "%s of %s"}, "ar.json": {"A": "%s"}}, "ar: A (lost %2)"),
             "python": ({"en.json": {"A": "%(n)d left"}, "ar.json": {"A": "باقي"}}, "ar: A (lost n)"),
+            "variable beside an icu block": (
+                {"en.json": {"A": "{name} has {n, plural, one {item} other {items}}"},
+                 "ar.json": {"A": "لديه {n, plural, one {عنصر} other {عناصر}}"}}, "ar: A (lost name)"),
             "icu": ({"en.json": {"A": "{n, plural, one {item} other {items}}"}, "ar.json": {"A": "عناصر"}},
                     "ar: A (lost n)"),
         }
@@ -133,6 +163,11 @@ class LocaleParityTests(unittest.TestCase):
                 self.assertEqual(code, 0, report)
                 self.assertIn(expected, report)
                 self.assertIn("check 1 lost placeholders", report)
+
+    def test_uneven_plural_forms_are_mentioned_in_the_result(self):
+        code, report = run_checker({"en.json": {"option_one": "1", "option_other": "2"}, "ar.json": {"option_other": "2"}})
+        self.assertEqual(code, 0, report)
+        self.assertIn("check 1 plural forms", report.splitlines()[-1])
 
 
 if __name__ == "__main__":
