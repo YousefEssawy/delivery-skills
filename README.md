@@ -346,7 +346,7 @@ You can [run them yourself](#evals).
 
 ### Updating and releases
 
-`npx skills add` and `npx skills update` install the latest `main`, so `main` stays releasable: a change reaches it only
+`npx skills add` and `npx skills update` install the latest `production`, so `production` stays releasable: a change reaches it only
 through a PR with green CI. In Claude Code, update the plugin from `/plugin`. Every change is listed in
 [CHANGELOG.md](CHANGELOG.md), and releases are tagged `vMAJOR.MINOR.PATCH`.
 
